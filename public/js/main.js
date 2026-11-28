@@ -3,33 +3,44 @@
 // BRAND — рабочее название и контакты, меняются в одном месте.
 const BRAND = { name: 'AgroAI', suffix: 'Holding', email: 'hello@agroai.com', domain: 'agroai.com' };
 
+// Аналитика и рекламные пиксели. Пока ID пустые — ничего не грузится и баннер cookie не показывается.
+// GA4: 'G-XXXXXXX', Meta Pixel: числовой ID из Events Manager.
+const ANALYTICS = { ga4: '', metaPixel: '' };
+
+// Страницы только на украинском (инструменты для аграриев): переключатель EN ведёт на /en/.
+const UA_ONLY = ['/calculator'];
+
 const LANG = document.documentElement.lang === 'en' ? 'en' : 'uk';
 const PREFIX = LANG === 'en' ? '/en' : '';
 
 const I18N = {
   uk: {
-    nav: [['/', 'Холдинг'], ['/it', 'ІТ / ERP'], ['/agro', 'Агроконсалтинг'], ['/market', 'Маркетплейс'], ['/join', 'Для аграріїв']],
+    nav: [['/', 'Холдинг'], ['/it', 'ІТ та ERP'], ['/agro', 'Аграріям'], ['/calculator', 'Калькулятор', 'безкоштовно'], ['/market', 'Маркетплейс']],
     contact: "Зв'язатися",
     menu: 'Меню',
     tagline: 'Цифровізація агробізнесу та вихід української агропродукції на ринки ЄС і світу.',
     fDirections: 'Напрями', fPlatform: 'Платформа', fContacts: 'Контакти',
-    fLinks: [['/it', 'Впровадження ERP'], ['/agro', 'Агроконсалтинг'], ['/agro#marketplaces', 'Вихід на маркетплейси']],
-    fPlatformLinks: [['/join', 'Реєстрація аграріїв'], ['/market', 'Закритий маркетплейс']],
+    fLinks: [['/it', 'SAP, ERP та ІТ-інфраструктура'], ['/agro', 'Агроконсалтинг'], ['/agro#marketplaces', 'Вихід на маркетплейси']],
+    fPlatformLinks: [['/calculator', 'Калькулятор рентабельності'], ['/join', 'Реєстрація аграріїв'], ['/market', 'Закритий маркетплейс'], ['/privacy', 'Політика конфіденційності']],
     rights: 'Усі права захищено.',
     leadOk: "Дякуємо! Ми зв'яжемося з вами протягом одного робочого дня.",
     sendError: 'Помилка надсилання',
+    cookie: 'Ми використовуємо cookie для аналітики та реклами, щоб покращувати сайт.',
+    cookieOk: 'Погоджуюсь', cookieNo: 'Лише необхідні', cookieMore: 'Детальніше',
   },
   en: {
-    nav: [['/', 'Holding'], ['/it', 'IT / ERP'], ['/agro', 'Agri consulting'], ['/market', 'Marketplace'], ['/join', 'For growers']],
+    nav: [['/', 'Holding'], ['/it', 'IT & ERP'], ['/agro', 'Agri'], ['/market', 'Marketplace'], ['/join', 'For growers']],
     contact: 'Contact us',
     menu: 'Menu',
     tagline: 'Digital transformation for agribusiness and market access for Ukrainian agri products in the EU and worldwide.',
     fDirections: 'Services', fPlatform: 'Platform', fContacts: 'Contacts',
-    fLinks: [['/it', 'ERP implementation'], ['/agro', 'Agri consulting'], ['/agro#marketplaces', 'Marketplace sales']],
-    fPlatformLinks: [['/join', 'Grower registration'], ['/market', 'Closed marketplace']],
+    fLinks: [['/it', 'SAP, ERP & IT infrastructure'], ['/agro', 'Agri consulting'], ['/agro#marketplaces', 'Marketplace sales']],
+    fPlatformLinks: [['/join', 'Grower registration'], ['/market', 'Closed marketplace'], ['/privacy', 'Privacy policy']],
     rights: 'All rights reserved.',
     leadOk: 'Thank you! We will get back to you within one business day.',
     sendError: 'Could not send the form',
+    cookie: 'We use cookies for analytics and advertising to improve the site.',
+    cookieOk: 'Accept', cookieNo: 'Necessary only', cookieMore: 'Learn more',
   },
 };
 const T = I18N[LANG];
@@ -38,6 +49,7 @@ const T = I18N[LANG];
 function altPath(target) {
   const clean = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   const base = clean.replace(/^\/en(\/|$)/, '/') || '/';
+  if (target === 'en' && UA_ONLY.includes(base)) return '/en/';
   return (target === 'en' ? '/en' + (base === '/' ? '/' : base) : base) + location.hash;
 }
 
@@ -52,7 +64,7 @@ function renderLayout() {
         <a class="logo" href="${link('/')}"><span class="logo-mark">◆</span>${BRAND.name} <span class="muted" style="font-weight:600">${BRAND.suffix}</span></a>
         <button class="nav-toggle" aria-label="${T.menu}" aria-expanded="false">☰</button>
         <nav class="nav">
-          ${T.nav.map(([href, label]) => `<a href="${link(href)}" class="${href === current ? 'active' : ''}">${label}</a>`).join('')}
+          ${T.nav.map(([href, label, badge]) => `<a href="${link(href)}" class="${href === current ? 'active' : ''}">${label}${badge ? ` <span class="nav-badge">${badge}</span>` : ''}</a>`).join('')}
           <span class="lang-switch">
             <a href="${altPath('uk')}" class="${LANG === 'uk' ? 'active' : ''}" hreflang="uk" lang="uk">UA</a>
             <a href="${altPath('en')}" class="${LANG === 'en' ? 'active' : ''}" hreflang="en" lang="en">EN</a>
@@ -100,7 +112,7 @@ async function postJSON(url, data, headers = {}) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...headers },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data && typeof data === 'object' ? { source: getSource(), ...data } : data),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || T.sendError);
@@ -110,6 +122,76 @@ async function postJSON(url, data, headers = {}) {
 function showMsg(el, text, ok) {
   el.textContent = text;
   el.className = 'form-msg ' + (ok ? 'ok' : 'err');
+}
+
+// ---------- источник трафика (UTM), first-touch ----------
+// Запоминаем, с какой рекламы/ссылки человек пришёл впервые, и отправляем это с каждой заявкой.
+const SOURCE_KEY = 'agroai-source';
+function captureSource() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const utm = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => { if (q.get(k)) utm[k] = q.get(k); });
+    if (!localStorage.getItem(SOURCE_KEY) || Object.keys(utm).length) {
+      const external = document.referrer && !document.referrer.startsWith(location.origin);
+      localStorage.setItem(SOURCE_KEY, JSON.stringify({
+        ...utm,
+        referrer: external ? document.referrer : '',
+        landing: location.pathname,
+      }));
+    }
+  } catch (e) { /* storage недоступен — работаем без источника */ }
+}
+function getSource() {
+  try { return JSON.parse(localStorage.getItem(SOURCE_KEY) || '{}'); } catch (e) { return {}; }
+}
+
+// ---------- аналитика и пиксели (только после согласия) ----------
+const CONSENT_KEY = 'agroai-consent';
+function loadAnalytics() {
+  if (ANALYTICS.ga4) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ANALYTICS.ga4);
+    document.head.append(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', ANALYTICS.ga4);
+  }
+  if (ANALYTICS.metaPixel) {
+    /* eslint-disable */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    /* eslint-enable */
+    window.fbq('init', ANALYTICS.metaPixel);
+    window.fbq('track', 'PageView');
+  }
+}
+function initConsent() {
+  if (!ANALYTICS.ga4 && !ANALYTICS.metaPixel) return;
+  let consent = null;
+  try { consent = localStorage.getItem(CONSENT_KEY); } catch (e) {}
+  if (consent === 'yes') return loadAnalytics();
+  if (consent === 'no') return;
+  const bar = el('div', { class: 'cookie-bar', role: 'dialog' },
+    el('span', {}, T.cookie, ' ', el('a', { href: PREFIX + '/privacy' }, T.cookieMore)),
+    el('span', { class: 'btn-row' },
+      el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => decide('no') }, T.cookieNo),
+      el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => decide('yes') }, T.cookieOk)));
+  function decide(v) {
+    try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {}
+    bar.remove();
+    if (v === 'yes') loadAnalytics();
+  }
+  document.body.append(bar);
+}
+
+// События конверсий для рекламных кабинетов (Lead, CompleteRegistration и т. п.).
+function track(event, params = {}) {
+  try {
+    if (window.gtag) window.gtag('event', event, params);
+    if (window.fbq) window.fbq('trackCustom', event, params);
+  } catch (e) {}
 }
 
 // Формы с атрибутом data-lead-form → POST /api/leads
@@ -122,6 +204,7 @@ function bindLeadForms() {
       btn.disabled = true;
       try {
         await postJSON('/api/leads', { ...Object.fromEntries(new FormData(form)), lang: LANG });
+        track('lead_submit', { form: 'lead' });
         form.reset();
         showMsg(msg, T.leadOk, true);
       } catch (err) {
@@ -239,5 +322,7 @@ document.querySelectorAll('select[data-regions]').forEach((sel) => {
   Object.entries(REGIONS).forEach(([value, label]) => sel.append(el('option', { value }, label)));
 });
 
+captureSource();
 renderLayout();
 bindLeadForms();
+initConsent();

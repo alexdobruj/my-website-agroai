@@ -33,6 +33,14 @@ function oneOf(v, allowed, fallback) {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Источник трафика (first-touch UTM из браузера) — для оценки рекламы.
+const SOURCE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'referrer', 'landing'];
+function source(v) {
+  const out = {};
+  if (v && typeof v === 'object') SOURCE_KEYS.forEach((k) => { if (v[k]) out[k] = str(v[k], 200); });
+  return out;
+}
+
 // Сообщения об ошибках на языке страницы (заголовок X-Lang: uk | en).
 const MESSAGES = {
   uk: {
@@ -49,6 +57,8 @@ const MESSAGES = {
     noOffer: 'Пропозицію не знайдено',
     needBuyer: "Вкажіть ім'я та компанію",
     badStatus: 'Недопустимий статус',
+    needPhone: 'Вкажіть телефон або email',
+    needCrop: 'Додайте хоча б одну культуру',
   },
   en: {
     tooMany: 'Too many requests, please try again later',
@@ -64,6 +74,8 @@ const MESSAGES = {
     noOffer: 'Offer not found',
     needBuyer: 'Please enter your name and company',
     badStatus: 'Invalid status',
+    needPhone: 'Please enter a phone number or email',
+    needCrop: 'Please add at least one crop',
   },
 };
 
@@ -122,6 +134,7 @@ app.post('/api/leads', rateLimit, (req, res) => {
     direction: oneOf(b.direction, ['erp', 'agro', 'market', 'other'], 'other'),
     message: str(b.message, 2000),
     lang: oneOf(b.lang, ['uk', 'en'], 'uk'),
+    source: source(b.source),
     status: 'new',
   };
   if (!lead.name) return bad(req, res, 'needName');
@@ -154,6 +167,7 @@ app.post('/api/farmers', rateLimit, (req, res) => {
     comment: str(b.comment, 2000),
     consent: b.consent === true,
     lang: oneOf(b.lang, ['uk', 'en'], 'uk'),
+    source: source(b.source),
     status: 'pending',
   };
   if (!farmer.company || !farmer.contactName) return bad(req, res, 'needFarm');
@@ -173,6 +187,101 @@ app.post('/api/farmers', rateLimit, (req, res) => {
 
   const saved = store.insert('farmers', farmer);
   products.forEach((p) => store.insert('offers', { farmerId: saved.id, ...p }));
+  res.status(201).json({ ok: true });
+});
+
+// ---------- free tool: калькулятор рентабельності ----------
+
+const CROPS = ['wheat', 'corn', 'sunflower', 'rapeseed', 'soy', 'barley', 'other'];
+const COST_KEYS = ['seed', 'fertilizer', 'protection', 'fuel', 'machinery', 'rent', 'labor', 'logistics', 'other'];
+const PRO_FEATURES = ['prices', 'buyers', 'accounting', 'export', 'alerts'];
+// Бенчмарк показываем только по выборке не меньше MIN_SAMPLE, чтобы нельзя было вычислить конкретное хозяйство.
+const MIN_SAMPLE = 5;
+
+function num(v, max = 1e9) {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
+}
+
+function cleanCrop(c) {
+  const costs = {};
+  COST_KEYS.forEach((k) => { costs[k] = num(c && c.costs && c.costs[k], 1e6); });
+  return {
+    crop: oneOf(c && c.crop, CROPS, 'other'),
+    area: num(c && c.area, 1e6),
+    yield: num(c && c.yield, 100),
+    price: num(c && c.price, 1e6),
+    costs,
+  };
+}
+
+function cropMetrics(c) {
+  const costHa = COST_KEYS.reduce((sum, k) => sum + c.costs[k], 0);
+  const revenueHa = c.yield * c.price;
+  return { costHa, revenueHa, profitHa: revenueHa - costHa };
+}
+
+const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const round = (x) => Math.round(x);
+
+function benchmark(crop, region) {
+  const rows = [];
+  store.all('calcs').forEach((calc) => {
+    calc.crops.forEach((c) => {
+      if (c.crop === crop && c.yield > 0 && c.price > 0) rows.push({ region: calc.region, ...c, ...cropMetrics(c) });
+    });
+  });
+  const pick = (list, scope) => (list.length >= MIN_SAMPLE ? {
+    scope,
+    n: list.length,
+    yield: Math.round(avg(list.map((r) => r.yield)) * 100) / 100,
+    price: round(avg(list.map((r) => r.price))),
+    costHa: round(avg(list.map((r) => r.costHa))),
+    profitHa: round(avg(list.map((r) => r.profitHa))),
+  } : null);
+  const local = region ? rows.filter((r) => r.region === region) : [];
+  return pick(local, 'region') || pick(rows, 'country') || { scope: null, n: local.length || rows.length };
+}
+
+app.post('/api/calcs', rateLimit, (req, res) => {
+  const b = req.body || {};
+  const calc = {
+    name: str(b.name, 100),
+    phone: str(b.phone, 40),
+    email: str(b.email, 150),
+    farm: str(b.farm, 150),
+    region: str(b.region, 60),
+    crops: (Array.isArray(b.crops) ? b.crops : []).slice(0, 6).map(cleanCrop).filter((c) => c.area > 0 || c.yield > 0),
+    wantsPro: b.wantsPro === true,
+    consent: b.consent === true,
+    source: source(b.source),
+    status: 'new',
+  };
+  if (!calc.name) return bad(req, res, 'needName');
+  if (!calc.phone && !EMAIL_RE.test(calc.email)) return bad(req, res, 'needPhone');
+  if (!calc.crops.length) return bad(req, res, 'needCrop');
+  if (!calc.consent) return bad(req, res, 'needConsent');
+  store.insert('calcs', calc);
+  const benchmarks = {};
+  calc.crops.forEach((c) => { benchmarks[c.crop] = benchmark(c.crop, calc.region); });
+  res.status(201).json({ ok: true, benchmarks, minSample: MIN_SAMPLE });
+});
+
+app.post('/api/waitlist', rateLimit, (req, res) => {
+  const b = req.body || {};
+  const entry = {
+    name: str(b.name, 100),
+    phone: str(b.phone, 40),
+    email: str(b.email, 150),
+    region: str(b.region, 60),
+    features: Array.isArray(b.features) ? b.features.filter((f) => PRO_FEATURES.includes(f)) : [],
+    consent: b.consent === true,
+    source: source(b.source),
+    status: 'new',
+  };
+  if (!entry.phone && !EMAIL_RE.test(entry.email)) return bad(req, res, 'needPhone');
+  if (!entry.consent) return bad(req, res, 'needConsent');
+  store.insert('waitlist', entry);
   res.status(201).json({ ok: true });
 });
 
@@ -234,6 +343,8 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
     farmers: store.all('farmers').map((f) => ({ ...f, supplierCode: supplierCode(f) })),
     offers: store.all('offers'),
     requests: store.all('requests'),
+    calcs: store.all('calcs'),
+    waitlist: store.all('waitlist'),
   });
 });
 
@@ -242,6 +353,8 @@ app.patch('/api/admin/:collection/:id', requireAdmin, (req, res) => {
     farmers: ['pending', 'verified', 'rejected'],
     leads: ['new', 'in_progress', 'won', 'lost'],
     requests: ['new', 'in_progress', 'deal', 'lost'],
+    calcs: ['new', 'contacted', 'client', 'lost'],
+    waitlist: ['new', 'contacted', 'client', 'lost'],
   };
   const allowed = statuses[req.params.collection];
   if (!allowed) return res.status(404).json({ error: 'Not found' });

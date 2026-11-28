@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор рентабельності культур — безкоштовно | AgroAI</title>
+  <meta name="description" content="Безкоштовний калькулятор рентабельності для аграріїв: прибуток з гектара, беззбиткова ціна та урожайність для пшениці, кукурудзи, соняшнику, ріпаку, сої. Порівняйте себе з господарствами своєї області.">
+  <link rel="canonical" href="https://agroai.com/calculator">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AgroAI">
+  <meta property="og:title" content="Скільки ви реально заробляєте з гектара? Безкоштовний калькулятор">
+  <meta property="og:description" content="Прибуток з 1 га, беззбиткова ціна та урожайність за 2 хвилини. Порівняння з господарствами вашої області.">
+  <meta property="og:url" content="https://agroai.com/calculator">
+  <meta property="og:locale" content="uk_UA">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<main>
+  <section class="hero hero--compact">
+    <div class="container">
+      <span class="eyebrow">Безкоштовно · без реєстрації</span>
+      <h1>Скільки ви реально заробляєте<br>з гектара?</h1>
+      <p class="lead">Порахуйте прибуток, рентабельність, беззбиткову ціну та урожайність по кожній культурі за 2 хвилини. А потім порівняйте себе з господарствами своєї області.</p>
+    </div>
+  </section>
+
+  <section class="section calc">
+    <div class="container">
+      <div class="toolbar">
+        <div>
+          <label for="region">Область</label>
+          <select id="region" data-regions><option value="">— оберіть —</option></select>
+        </div>
+        <div class="btn-row no-print" style="margin-left:auto">
+          <button class="btn btn-ghost btn-sm" type="button" id="reset">Скинути</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="print">Зберегти PDF / друк</button>
+        </div>
+      </div>
+      <p class="muted no-print" style="font-size:.9rem">Цифри за замовчуванням — орієнтовні. Замініть їх своїми: урожайність, ціну та витрати по статтях (розгорніть «Витрати на 1 га»).</p>
+
+      <div id="crops" class="grid grid-2"></div>
+      <button class="btn btn-ghost no-print" type="button" id="add-crop" style="margin-top:16px">+ Додати культуру</button>
+
+      <h2 style="margin-top:48px">Підсумок по господарству</h2>
+      <div id="summary" class="stats"></div>
+      <h3 style="margin-top:28px">Прибуток з 1 га за культурами</h3>
+      <div id="bars" class="bars"></div>
+    </div>
+  </section>
+
+  <section class="section section--alt no-print" id="compare">
+    <div class="container grid grid-2" style="align-items:start">
+      <div>
+        <span class="eyebrow">Порівняння</span>
+        <h2>Як ви виглядаєте на фоні сусідів?</h2>
+        <p class="lead">Залиште контакт — збережемо ваш розрахунок і покажемо середню урожайність, ціну продажу, витрати та прибуток з гектара по вашій області.</p>
+        <p class="muted">Ми показуємо лише середні значення по 5+ господарствах — ваші дані ніхто інший не побачить. <a href="/privacy">Політика конфіденційності</a>.</p>
+      </div>
+      <form class="card form" id="bench-form">
+        <div class="form-row">
+          <div><label for="b-name">Ім'я *</label><input id="b-name" name="name" required maxlength="100"></div>
+          <div><label for="b-farm">Господарство</label><input id="b-farm" name="farm" maxlength="150"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="b-phone">Телефон / Viber *</label><input id="b-phone" name="phone" type="tel" maxlength="40" placeholder="+380"></div>
+          <div><label for="b-email">Email</label><input id="b-email" name="email" type="email" maxlength="150"></div>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" name="wantsPro" checked> Хочу ранній доступ до AgroAI Pro</label>
+          <label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> *</label>
+        </div>
+        <button class="btn btn-primary" type="submit">Порівняти з моєю областю</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+    </div>
+    <div class="container">
+      <div id="bench-result" class="grid grid-2" hidden style="margin-top:32px"></div>
+    </div>
+  </section>
+
+  <section class="section section--dark no-print" id="pro">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Скоро · AgroAI Pro</span>
+        <h2>Більше, ніж калькулятор</h2>
+        <p>Ми будуємо інструменти, які допомагають продавати дорожче і рахувати точніше. Запишіться — перші користувачі отримають пільгові умови.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card dark-card"><h3>📈 Ціни на ваш урожай</h3><p>Ціни покупців по вашій області та портах, щотижневі сповіщення, коли ціна досягає вашої цілі.</p></div>
+        <div class="card dark-card"><h3>🤝 Прямі покупці</h3><p>Запити від перевірених трейдерів і покупців з ЄС на вашу продукцію — без посередників.</p></div>
+        <div class="card dark-card"><h3>📒 Облік господарства</h3><p>Поля, витрати, склад і продажі в одному місці — замість зошита та Excel. Звіти для банку й інвестора.</p></div>
+      </div>
+      <form class="card form" id="waitlist-form" style="margin-top:32px;max-width:760px">
+        <h3 style="color:var(--ink)">Записатися в ранній доступ</h3>
+        <div class="form-row">
+          <div><label for="w-name">Ім'я</label><input id="w-name" name="name" maxlength="100"></div>
+          <div><label for="w-phone">Телефон / Viber *</label><input id="w-phone" name="phone" type="tel" maxlength="40" placeholder="+380"></div>
+        </div>
+        <div><label for="w-email">Email</label><input id="w-email" name="email" type="email" maxlength="150"></div>
+        <div>
+          <label>Що вам найбільше потрібно?</label>
+          <div class="checks">
+            <label><input type="checkbox" name="features" value="prices"> Ціни та сповіщення</label>
+            <label><input type="checkbox" name="features" value="buyers"> Прямі покупці</label>
+            <label><input type="checkbox" name="features" value="accounting"> Облік господарства</label>
+            <label><input type="checkbox" name="features" value="export"> Експорт у ЄС</label>
+          </div>
+        </div>
+        <div class="checks"><label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> *</label></div>
+        <button class="btn btn-accent" type="submit">Записатися</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="/js/main.js"></script>
+<script src="/js/calculator.js"></script>
+</body>
+</html>
