@@ -12,6 +12,12 @@ const INVITE_CODES = (process.env.BUYER_INVITE_CODES || '')
   .filter(Boolean);
 
 app.disable('x-powered-by');
+// Превью-стенд (NOINDEX=1): закрываем от поисковиков, чтобы временный адрес не попал в выдачу.
+if (process.env.NOINDEX) {
+  app.use((req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'));
+}
+app.set('trust proxy', 1); // за Traefik/nginx: реальный IP клиента для rate-limit
 app.use(express.json({ limit: '50kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
