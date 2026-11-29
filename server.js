@@ -259,7 +259,10 @@ app.post('/api/calcs', rateLimit, (req, res) => {
     region: str(b.region, 60),
     crops: (Array.isArray(b.crops) ? b.crops : []).slice(0, 6).map(cleanCrop).filter((c) => c.area > 0 || c.yield > 0),
     wantsPro: b.wantsPro === true,
+    // Согласие на маркетинг — отдельно от согласия на обработку (GDPR: раздельные, не предотмеченные).
+    marketing: b.marketing === true,
     consent: b.consent === true,
+    consentAt: new Date().toISOString(),
     source: source(b.source),
     status: 'new',
   };
@@ -281,7 +284,9 @@ app.post('/api/waitlist', rateLimit, (req, res) => {
     email: str(b.email, 150),
     region: str(b.region, 60),
     features: Array.isArray(b.features) ? b.features.filter((f) => PRO_FEATURES.includes(f)) : [],
+    marketing: b.marketing === true,
     consent: b.consent === true,
+    consentAt: new Date().toISOString(),
     source: source(b.source),
     status: 'new',
   };

@@ -156,6 +156,10 @@ function loadAnalytics() {
     document.head.append(s);
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    // Consent Mode v2 (обязателен для рекламы Google в ЕЭЗ): скрипт грузится только после согласия.
+    window.gtag('consent', 'default', {
+      ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted',
+    });
     window.gtag('js', new Date());
     window.gtag('config', ANALYTICS.ga4);
   }

@@ -118,17 +118,17 @@
           r.quantity || '—', r.destination || '—', r.message || '—', statusSelect('requests', r)];
       });
     } else if (tab === 'calcs') {
-      head = ['Дата', 'Контакт', 'Область', 'Культуры (га · т/га · грн/т)', 'Pro', 'Источник', 'Статус'];
+      head = ['Дата', 'Контакт', 'Область', 'Культуры (га · т/га · грн/т)', 'Pro', 'Рассылка', 'Источник', 'Статус'];
       body = rows.map((c) => [fmtDate(c.createdAt),
         [el('b', {}, c.name), el('div', {}, c.phone), el('div', { class: 'muted' }, c.email), el('div', { class: 'muted' }, c.farm)],
         LABELS.region[c.region] || c.region || '—',
         c.crops.map((x) => el('div', {}, `${CROP_LABELS[x.crop] || x.crop}: ${x.area} · ${x.yield} · ${x.price}`)),
-        c.wantsPro ? 'да' : '—', src(c.source), statusSelect('calcs', c)]);
+        c.wantsPro ? 'да' : '—', c.marketing ? 'да' : 'нет', src(c.source), statusSelect('calcs', c)]);
     } else if (tab === 'waitlist') {
-      head = ['Дата', 'Контакт', 'Область', 'Интересует', 'Источник', 'Статус'];
+      head = ['Дата', 'Контакт', 'Область', 'Интересует', 'Рассылка', 'Источник', 'Статус'];
       body = rows.map((w) => [fmtDate(w.createdAt),
         [el('b', {}, w.name || '—'), el('div', {}, w.phone), el('div', { class: 'muted' }, w.email)],
-        LABELS.region[w.region] || w.region || '—', w.features.join(', ') || '—', src(w.source), statusSelect('waitlist', w)]);
+        LABELS.region[w.region] || w.region || '—', w.features.join(', ') || '—', w.marketing ? 'да' : 'нет', src(w.source), statusSelect('waitlist', w)]);
     } else if (tab === 'leads') {
       head = ['Дата', 'Имя', 'Компания', 'Контакты', 'Направление', 'Язык', 'Источник', 'Сообщение', 'Статус'];
       body = rows.map((l) => [fmtDate(l.createdAt), l.name, l.company || '—',

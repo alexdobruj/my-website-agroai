@@ -70,8 +70,9 @@
           <div><label for="b-email">Email</label><input id="b-email" name="email" type="email" maxlength="150"></div>
         </div>
         <div class="checks">
-          <label><input type="checkbox" name="wantsPro" checked> Хочу ранній доступ до AgroAI Pro</label>
-          <label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> *</label>
+          <label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> для збереження розрахунку та порівняння *</label>
+          <label><input type="checkbox" name="wantsPro"> Хочу ранній доступ до AgroAI Pro</label>
+          <label><input type="checkbox" name="marketing"> Надсилайте мені ціни, поради та новини (Viber / email). Відписатися можна будь-коли</label>
         </div>
         <button class="btn btn-primary" type="submit">Порівняти з моєю областю</button>
         <div class="form-msg" role="status"></div>
@@ -110,7 +111,10 @@
             <label><input type="checkbox" name="features" value="export"> Експорт у ЄС</label>
           </div>
         </div>
-        <div class="checks"><label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> *</label></div>
+        <div class="checks">
+          <label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> *</label>
+          <label><input type="checkbox" name="marketing"> Надсилайте мені ціни, поради та новини (Viber / email)</label>
+        </div>
         <button class="btn btn-accent" type="submit">Записатися</button>
         <div class="form-msg" role="status"></div>
       </form>

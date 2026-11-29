@@ -190,6 +190,7 @@
         region: $('region').value,
         crops,
         wantsPro: fd.get('wantsPro') === 'on',
+        marketing: fd.get('marketing') === 'on',
         consent: fd.get('consent') === 'on',
       });
       track('calc_benchmark', { crops: crops.length });
@@ -214,6 +215,7 @@
         email: fd.get('email'),
         region: $('region').value,
         features: fd.getAll('features'),
+        marketing: fd.get('marketing') === 'on',
         consent: fd.get('consent') === 'on',
       });
       track('pro_waitlist');
