@@ -1,7 +1,8 @@
 // Общие шапка/подвал, переключатель языка, словари и отправка форм.
 // Язык страницы берётся из <html lang>: uk — корень сайта, en — раздел /en/.
-// BRAND — рабочее название и контакты, меняются в одном месте.
-const BRAND = { name: 'AgroAI', suffix: 'Holding', email: 'hello@agroai.com', domain: 'agroai.com' };
+// BRAND — название и контакты, меняются в одном месте.
+// Почтовый ящик hello@agroconnecthub.com нужно создать до публикации.
+const BRAND = { name: 'Agro Connect Hub', short: 'ACH', email: 'hello@agroconnecthub.com', domain: 'agroconnecthub.com' };
 
 // Аналитика и рекламные пиксели. Пока ID пустые — ничего не грузится и баннер cookie не показывается.
 // GA4: 'G-XXXXXXX', Meta Pixel: числовой ID из Events Manager.
@@ -15,13 +16,15 @@ const PREFIX = LANG === 'en' ? '/en' : '';
 
 const I18N = {
   uk: {
-    nav: [['/', 'Холдинг'], ['/it', 'ІТ та ERP'], ['/agro', 'Аграріям'], ['/calculator', 'Калькулятор', 'безкоштовно'], ['/market', 'Маркетплейс']],
+    nav: [['/', 'Головна'], ['/agro', 'Як це працює'], ['/join', 'Аграріям'], ['/market', 'Покупцям'], ['/calculator', 'Калькулятор', 'безкоштовно']],
     contact: "Зв'язатися",
     menu: 'Меню',
-    tagline: 'Цифровізація агробізнесу та вихід української агропродукції на ринки ЄС і світу.',
-    fDirections: 'Напрями', fPlatform: 'Платформа', fContacts: 'Контакти',
-    fLinks: [['/it', 'SAP, ERP та ІТ-інфраструктура'], ['/agro', 'Агроконсалтинг'], ['/agro#marketplaces', 'Вихід на маркетплейси']],
-    fPlatformLinks: [['/calculator', 'Калькулятор рентабельності'], ['/join', 'Реєстрація аграріїв'], ['/market', 'Закритий маркетплейс'], ['/privacy', 'Політика конфіденційності']],
+    tagline: 'Безкоштовний майданчик, що поєднує перевірених аграріїв і покупців в Україні та світі.',
+    fDirections: 'Платформа', fPlatform: 'Документи', fContacts: 'Контакти',
+    fLinks: [['/agro', 'Як це працює'], ['/join', 'Реєстрація аграріїв'], ['/market', 'Вхід для покупців'], ['/calculator', 'Калькулятор рентабельності']],
+    fPlatformLinks: [['/terms', 'Умови використання'], ['/privacy', 'Політика конфіденційності']],
+    fIt: 'Для бізнесу: ІТ-послуги (SAP / ERP)',
+    legal: 'ТОВ «Агро Консалтинговий Холдинг»',
     rights: 'Усі права захищено.',
     leadOk: "Дякуємо! Ми зв'яжемося з вами протягом одного робочого дня.",
     sendError: 'Помилка надсилання',
@@ -29,13 +32,15 @@ const I18N = {
     cookieOk: 'Погоджуюсь', cookieNo: 'Лише необхідні', cookieMore: 'Детальніше',
   },
   en: {
-    nav: [['/', 'Holding'], ['/it', 'IT & ERP'], ['/agro', 'Agri'], ['/market', 'Marketplace'], ['/join', 'For growers']],
+    nav: [['/', 'Home'], ['/agro', 'How it works'], ['/join', 'For growers'], ['/market', 'For buyers']],
     contact: 'Contact us',
     menu: 'Menu',
-    tagline: 'Digital transformation for agribusiness and market access for Ukrainian agri products in the EU and worldwide.',
-    fDirections: 'Services', fPlatform: 'Platform', fContacts: 'Contacts',
-    fLinks: [['/it', 'SAP, ERP & IT infrastructure'], ['/agro', 'Agri consulting'], ['/agro#marketplaces', 'Marketplace sales']],
-    fPlatformLinks: [['/join', 'Grower registration'], ['/market', 'Closed marketplace'], ['/privacy', 'Privacy policy']],
+    tagline: 'A free platform connecting verified growers and buyers in Ukraine and worldwide.',
+    fDirections: 'Platform', fPlatform: 'Legal', fContacts: 'Contacts',
+    fLinks: [['/agro', 'How it works'], ['/join', 'Grower registration'], ['/market', 'Buyer access']],
+    fPlatformLinks: [['/terms', 'Terms of use'], ['/privacy', 'Privacy policy']],
+    fIt: 'For business: IT services (SAP / ERP)',
+    legal: 'Agro Consulting Holding LLC',
     rights: 'All rights reserved.',
     leadOk: 'Thank you! We will get back to you within one business day.',
     sendError: 'Could not send the form',
@@ -61,7 +66,7 @@ function renderLayout() {
     header.className = 'header';
     header.innerHTML = `
       <div class="container">
-        <a class="logo" href="${link('/')}"><span class="logo-mark">◆</span>${BRAND.name} <span class="muted" style="font-weight:600">${BRAND.suffix}</span></a>
+        <a class="logo" href="${link('/')}"><span class="logo-mark">${BRAND.short}</span>${BRAND.name}</a>
         <button class="nav-toggle" aria-label="${T.menu}" aria-expanded="false">☰</button>
         <nav class="nav">
           ${T.nav.map(([href, label, badge]) => `<a href="${link(href)}" class="${href === current ? 'active' : ''}">${label}${badge ? ` <span class="nav-badge">${badge}</span>` : ''}</a>`).join('')}
@@ -88,7 +93,7 @@ function renderLayout() {
       <div class="container">
         <div class="grid">
           <div>
-            <a class="logo" href="${link('/')}" style="color:#fff"><span class="logo-mark">◆</span>${BRAND.name} ${BRAND.suffix}</a>
+            <a class="logo" href="${link('/')}" style="color:#fff"><span class="logo-mark">${BRAND.short}</span>${BRAND.name}</a>
             <p style="margin-top:14px;max-width:340px">${T.tagline}</p>
           </div>
           <div><h4>${T.fDirections}</h4><ul>${list(T.fLinks)}</ul></div>
@@ -98,7 +103,8 @@ function renderLayout() {
             <li><a href="#" data-todo="linkedin">LinkedIn</a></li>
           </ul></div>
         </div>
-        <div class="footer-bottom">© ${new Date().getFullYear()} ${BRAND.name} ${BRAND.suffix}. ${T.rights}</div>
+        <div class="footer-bottom">© ${new Date().getFullYear()} ${BRAND.name} · ${T.legal}. ${T.rights}
+          <span style="float:right"><a href="${link('/it')}">${T.fIt}</a></span></div>
       </div>`;
   }
 

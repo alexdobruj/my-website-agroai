@@ -55,7 +55,7 @@ p { margin: 0 0 1em; }
 }
 .header .container { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--green-900); text-decoration: none; }
-.logo-mark {
+.logo-mark { font-size: .72rem !important; letter-spacing: .02em; font-weight: 800;
   width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
   background: var(--green-700); color: var(--wheat); font-size: 1rem;
 }
@@ -299,3 +299,17 @@ details.costs summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 960px) { .team { grid-template-columns: repeat(2, 1fr); } }
 .section--dark .card.form { color: var(--ink); }
 .section--dark .card.form a { color: var(--green-700); }
+
+/* как это работает */
+.flow { display: grid; gap: 14px; max-width: 860px; }
+.flow-step { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+.flow-step > b { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--wheat); color: var(--green-900); font-size: 1.1rem; }
+.flow-step h3 { margin-bottom: 4px; }
+.flow-step p { margin: 0; }
+.list-check, .list-cross { list-style: none; padding: 0 !important; margin: 0; }
+.list-check li, .list-cross li { padding-left: 28px; position: relative; margin-bottom: 10px; color: var(--ink) !important; }
+.list-check li::before { content: '✓'; position: absolute; left: 0; color: var(--green-500); font-weight: 800; }
+.list-cross li::before { content: '✕'; position: absolute; left: 0; color: #b0412e; font-weight: 800; }
+details.faq { border-bottom: 1px solid var(--line); padding: 14px 0; }
+details.faq summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+details.faq p { margin: 10px 0 0; color: var(--muted); }

@@ -1,67 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://agroai.com/</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/"/>
+    <loc>https://agroconnecthub.com/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/"/>
   </url>
   <url>
-    <loc>https://agroai.com/en/</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/"/>
+    <loc>https://agroconnecthub.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/"/>
   </url>
   <url>
-    <loc>https://agroai.com/calculator</loc>
-    <priority>0.9</priority>
+    <loc>https://agroconnecthub.com/calculator</loc>
   </url>
   <url>
-    <loc>https://agroai.com/it</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/it"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/it"/>
+    <loc>https://agroconnecthub.com/agro</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/agro"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/agro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/agro"/>
   </url>
   <url>
-    <loc>https://agroai.com/en/it</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/it"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/it"/>
+    <loc>https://agroconnecthub.com/en/agro</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/agro"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/agro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/agro"/>
   </url>
   <url>
-    <loc>https://agroai.com/agro</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/agro"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/agro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/agro"/>
+    <loc>https://agroconnecthub.com/join</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/join"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/join"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/join"/>
   </url>
   <url>
-    <loc>https://agroai.com/en/agro</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/agro"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/agro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/agro"/>
+    <loc>https://agroconnecthub.com/en/join</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/join"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/join"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/join"/>
   </url>
   <url>
-    <loc>https://agroai.com/join</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/join"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/join"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/join"/>
+    <loc>https://agroconnecthub.com/terms</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/terms"/>
   </url>
   <url>
-    <loc>https://agroai.com/en/join</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/join"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/join"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/join"/>
+    <loc>https://agroconnecthub.com/en/terms</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/terms"/>
   </url>
   <url>
-    <loc>https://agroai.com/privacy</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/privacy"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/privacy"/>
+    <loc>https://agroconnecthub.com/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/privacy"/>
   </url>
   <url>
-    <loc>https://agroai.com/en/privacy</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroai.com/privacy"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroai.com/en/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroai.com/privacy"/>
+    <loc>https://agroconnecthub.com/en/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://agroconnecthub.com/it</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/it"/>
+  </url>
+  <url>
+    <loc>https://agroconnecthub.com/en/it</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/it"/>
   </url>
 </urlset>

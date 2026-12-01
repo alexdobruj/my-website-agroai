@@ -141,10 +141,13 @@ app.post('/api/leads', rateLimit, (req, res) => {
     message: str(b.message, 2000),
     lang: oneOf(b.lang, ['uk', 'en'], 'uk'),
     source: source(b.source),
+    consent: b.consent === true || b.consent === 'on',
+    consentAt: new Date().toISOString(),
     status: 'new',
   };
   if (!lead.name) return bad(req, res, 'needName');
   if (!EMAIL_RE.test(lead.email) && !lead.phone) return bad(req, res, 'needContact');
+  if (!lead.consent) return bad(req, res, 'needConsent');
   store.insert('leads', lead);
   res.status(201).json({ ok: true });
 });
