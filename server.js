@@ -552,10 +552,12 @@ app.post('/api/market/rfqs/:id/close', rateLimit, requireBuyer, (req, res) => {
 app.get('/api/farm/rfqs', requireFarmer, (req, res) => {
   const buyers = new Map(store.all('buyers').filter((b) => b.status === 'active').map((b) => [b.id, b]));
   const quotes = store.all('quotes');
-  const rfqs = store.all('rfqs').filter((r) => lotOpen(r) && buyers.has(r.buyerId)).map((r) => {
+  const mineOf = (r) => quotes.find((q) => q.rfqId === r.id && q.farmerId === req.farmer.id);
+  const rfqs = store.all('rfqs').filter((r) => buyers.has(r.buyerId) && (lotOpen(r) || mineOf(r))).map((r) => {
     const buyer = buyers.get(r.buyerId);
-    const mine = quotes.find((q) => q.rfqId === r.id && q.farmerId === req.farmer.id);
+    const mine = mineOf(r);
     return {
+      open: lotOpen(r),
       id: r.id, product: r.product, category: r.category, quantity: r.quantity, unit: r.unit, minLot: r.minLot,
       currency: r.currency, basis: r.basis, destination: r.destination, quality: r.quality, deadline: r.deadline,
       buyer: { label: buyerLabel(buyer), country: buyer.country, type: buyer.buyerType },

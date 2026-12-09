@@ -8,7 +8,7 @@
       below: 'нижче вашої мінімальної ціни', suggested: 'рекомендовано', selected: 'обрано',
       suggest: (s, cur) => `Рекомендований розподіл: ${s.total} з обсягу, середня ціна ${s.avgPrice} ${cur}${s.left ? `, не вистачає ${s.left}` : ''}.`,
       select: 'Обрати позначені ставки й обмінятися контактами', pick: 'Обрати ставку', pickSome: 'Позначте хоча б одну ставку.',
-      confirm: 'Покупці позначених ставок побачать ваші контакти, а ви — їхні. Продовжити?', close: 'Закрити тендер', closed: 'закрито', until: 'до',
+      confirm: 'Покупці позначених ставок побачать ваші контакти, а ви — їхні. Продовжити?', close: 'Закрити тендер', closed: 'закрито', until: 'до', ended: 'прийом ставок завершено — оберіть ставки або закрийте тендер',
       minPrice: 'ваша мінімальна ціна', contacts: 'Контакти покупця', reply: 'Запропонувати', yourQuote: 'Ваша пропозиція',
       quoteSent: 'Пропозицію надіслано. Покупець побачить її разом з іншими.', bidsCount: (n) => `пропозицій: ${n}`,
       calcHint: 'З вашого розрахунку в калькуляторі (беззбиткова ціна + 10%):', use: 'Використати',
@@ -22,7 +22,7 @@
       below: 'below your minimum price', suggested: 'suggested', selected: 'selected',
       suggest: (s, cur) => `Suggested allocation: ${s.total} of the volume, average price ${s.avgPrice} ${cur}${s.left ? `, ${s.left} still open` : ''}.`,
       select: 'Select checked bids and exchange contacts', pick: 'Select bid', pickSome: 'Check at least one bid.',
-      confirm: 'The buyers of the checked bids will see your contacts and you will see theirs. Continue?', close: 'Close tender', closed: 'closed', until: 'until',
+      confirm: 'The buyers of the checked bids will see your contacts and you will see theirs. Continue?', close: 'Close tender', closed: 'closed', until: 'until', ended: 'bidding has ended — select bids or close the tender',
       minPrice: 'your minimum price', contacts: 'Buyer contacts', reply: 'Make an offer', yourQuote: 'Your offer',
       quoteSent: 'Offer sent. The buyer will see it alongside others.', bidsCount: (n) => `offers: ${n}`,
       calcHint: 'From your calculator result (break-even price + 10%):', use: 'Use',
@@ -71,7 +71,7 @@
 
   // Галочка стоит на рекомендованных ставках, но аграрий может выбрать любые не ниже своего минимума.
   function bidRow(lot, b, suggested) {
-    const canPick = lot.open && b.aboveReserve && b.status !== 'selected';
+    const canPick = lot.status === 'open' && b.aboveReserve && b.status !== 'selected';
     const pick = canPick ? el('input', { type: 'checkbox', 'data-bid': b.id, 'aria-label': TX.pick }) : '';
     if (canPick && suggested.has(b.id)) pick.checked = true;
     const tag = !b.aboveReserve ? el('span', { class: 'level' }, TX.below)
@@ -90,19 +90,19 @@
     $('lots').replaceChildren(...lots.slice().reverse().map((lot) => {
       const suggested = new Map(lot.suggestion.rows.map((r) => [r.id, r.quantity]));
       const tbody = el('tbody', {}, lot.bids.map((b) => bidRow(lot, b, suggested)));
-      const pickable = lot.open && lot.bids.some((b) => b.aboveReserve && b.status !== 'selected');
+      const pickable = lot.status === 'open' && lot.bids.some((b) => b.aboveReserve && b.status !== 'selected');
       const choose = () => {
         const bidIds = [...tbody.querySelectorAll('input[data-bid]:checked')].map((i) => i.dataset.bid);
         if (!bidIds.length) return alert(TX.pickSome);
         // раскрытие контактов — только после явного подтверждения
         if (confirm(TX.confirm)) act(`/api/farm/lots/${lot.id}/select`, { bidIds });
       };
-      const actions = lot.open ? el('div', { class: 'btn-row' },
+      const actions = lot.status === 'open' ? el('div', { class: 'btn-row' },
         pickable ? el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: choose }, TX.select) : '',
         el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => act(`/api/farm/lots/${lot.id}/close`, {}) }, TX.close)) : '';
       return el('div', { class: 'card lot' },
         el('h3', {}, `${lot.product} · ${lot.quantity} ${unit(lot.unit)} · ${lot.basis}`),
-        el('p', { class: 'muted' }, `${TX.minPrice}: ${lot.reservePrice} ${lot.currency} · ${lot.open ? `${TX.until} ${lot.deadline}` : TX.closed}`),
+        el('p', { class: 'muted' }, `${TX.minPrice}: ${lot.reservePrice} ${lot.currency} · ${lot.open ? `${TX.until} ${lot.deadline}` : lot.status === 'open' ? TX.ended : TX.closed}`),
         lot.bids.length ? el('div', { class: 'table-wrap' }, el('table', {},
           el('thead', {}, el('tr', {}, ['', TX.price, TX.qty, TX.buyer, TX.status].map((h) => el('th', {}, h)))),
           tbody)) : el('p', { class: 'muted' }, TX.noBids),
@@ -133,7 +133,8 @@
         el('p', { class: 'muted' }, `${r.buyer.label} · ${countryName(r.buyer.country)} · ${TX.types[r.buyer.type] || ''} · ${TX.until} ${r.deadline} · ${TX.bidsCount(r.quotesCount)}`,
           r.minLot ? ` · min ${r.minLot} ${unit(r.unit)}` : ''),
         r.quality ? el('p', {}, r.quality) : '',
-        r.contacts ? el('div', { class: 'contacts' }, `${TX.contacts}: ${r.contacts.company}, ${r.contacts.name}, ${r.contacts.email} ${r.contacts.phone || ''}`) : form);
+        r.contacts ? el('div', { class: 'contacts' }, `${TX.contacts}: ${r.contacts.company}, ${r.contacts.name}, ${r.contacts.email} ${r.contacts.phone || ''}`)
+          : r.open ? form : el('p', { class: 'muted' }, `${TX.yourQuote}: ${r.myQuote.price} ${r.currency} × ${r.myQuote.quantity} ${unit(r.unit)} · ${TX.closed}`));
     }));
   }
 

@@ -11,7 +11,7 @@
       price: 'Ціна', qty: 'Обсяг', farm: 'Господарство', status: 'Статус', until: 'до', bid: 'Зробити ставку', yourBid: 'Ваша ставка',
       bidSent: 'Ставку надіслано. Аграрій побачить її разом з іншими.', bidsCount: (n) => `ставок: ${n}`,
       rfqCreated: 'Заявку опубліковано. Аграрії вже бачать її.', noQuotes: 'Пропозицій ще немає.',
-      above: 'вище вашої максимальної ціни', suggested: 'рекомендовано', selected: 'обрано', active: 'на розгляді', closed: 'закрито',
+      ended: 'прийом пропозицій завершено — оберіть пропозиції або закрийте заявку', above: 'вище вашої максимальної ціни', suggested: 'рекомендовано', selected: 'обрано', active: 'на розгляді', closed: 'закрито',
       suggest: (s, cur) => `Рекомендований розподіл: ${s.total} з обсягу, середня ціна ${s.avgPrice} ${cur}${s.left ? `, не вистачає ${s.left}` : ''}.`,
       select: 'Обрати позначені пропозиції й обмінятися контактами', close: 'Закрити заявку', pick: 'Обрати пропозицію', pickSome: 'Позначте хоча б одну пропозицію.',
       confirm: 'Господарства позначених пропозицій побачать ваші контакти, а ви — їхні. Продовжити?', maxPrice: 'ваша максимальна ціна',
@@ -27,7 +27,7 @@
       price: 'Price', qty: 'Volume', farm: 'Farm', status: 'Status', until: 'until', bid: 'Place bid', yourBid: 'Your bid',
       bidSent: 'Bid sent. The grower will see it alongside others.', bidsCount: (n) => `bids: ${n}`,
       rfqCreated: 'Request published. Growers can already see it.', noQuotes: 'No offers yet.',
-      above: 'above your maximum price', suggested: 'suggested', selected: 'selected', active: 'pending', closed: 'closed',
+      ended: 'offers are no longer accepted — select offers or close the request', above: 'above your maximum price', suggested: 'suggested', selected: 'selected', active: 'pending', closed: 'closed',
       suggest: (s, cur) => `Suggested allocation: ${s.total} of the volume, average price ${s.avgPrice} ${cur}${s.left ? `, ${s.left} still open` : ''}.`,
       select: 'Select checked offers and exchange contacts', close: 'Close request', pick: 'Select offer', pickSome: 'Check at least one offer.',
       confirm: 'The farms of the checked offers will see your contacts and you will see theirs. Continue?', maxPrice: 'your maximum price',
@@ -92,7 +92,7 @@
     if (!rfqs.length) return $('my-rfqs').replaceChildren(el('p', { class: 'muted' }, TEXT.noRfqs));
     $('my-rfqs').replaceChildren(...rfqs.slice().reverse().map((r) => {
       const suggested = new Map(r.suggestion.rows.map((x) => [x.id, x.quantity]));
-      const canPick = (q) => r.open && q.withinMax && q.status !== 'selected';
+      const canPick = (q) => r.status === 'open' && q.withinMax && q.status !== 'selected';
       const tag = (q) => (!q.withinMax ? el('span', { class: 'level' }, TEXT.above)
         : q.status === 'selected' ? el('span', { class: 'level level-3' }, TEXT.selected)
           : suggested.has(q.id) ? el('span', { class: 'level level-1' }, `${TEXT.suggested}: ${suggested.get(q.id)} ${u(r.unit)}`) : '');
@@ -113,12 +113,12 @@
       };
       return el('div', { class: 'card lot' },
         el('h3', {}, `${r.product} · ${r.quantity} ${u(r.unit)} · ${r.basis} → ${countryName(r.destination) || '—'}`),
-        el('p', { class: 'muted' }, `${TEXT.maxPrice}: ${r.maxPrice} ${r.currency} · ${r.open ? `${TEXT.until} ${r.deadline}` : TEXT.closed}`),
+        el('p', { class: 'muted' }, `${TEXT.maxPrice}: ${r.maxPrice} ${r.currency} · ${r.open ? `${TEXT.until} ${r.deadline}` : r.status === 'open' ? TEXT.ended : TEXT.closed}`),
         r.quotes.length ? el('div', { class: 'table-wrap' }, el('table', {},
           el('thead', {}, el('tr', {}, ['', TEXT.price, TEXT.qty, TEXT.farm, TEXT.status].map((h) => el('th', {}, h)))),
           tbody)) : el('p', { class: 'muted' }, TEXT.noQuotes),
         r.suggestion.rows.length ? el('p', {}, TEXT.suggest(r.suggestion, r.currency)) : '',
-        r.open ? el('div', { class: 'btn-row' },
+        r.status === 'open' ? el('div', { class: 'btn-row' },
           r.quotes.some(canPick) ? el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: choose }, TEXT.select) : '',
           el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => act(`/api/market/rfqs/${r.id}/close`, {}) }, TEXT.close)) : '');
     }));
