@@ -9,7 +9,8 @@
       suggest: (s, cur) => `Рекомендований розподіл: ${s.total} з обсягу, середня ціна ${s.avgPrice} ${cur}${s.left ? `, не вистачає ${s.left}` : ''}.`,
       select: 'Обрати позначені ставки й обмінятися контактами', pick: 'Обрати ставку', pickSome: 'Позначте хоча б одну ставку.',
       confirm: 'Покупці позначених ставок побачать ваші контакти, а ви — їхні. Продовжити?', close: 'Закрити тендер', closed: 'закрито', until: 'до', ended: 'прийом ставок завершено — оберіть ставки або закрийте тендер',
-      minPrice: 'ваша мінімальна ціна', contacts: 'Контакти покупця', reply: 'Запропонувати', yourQuote: 'Ваша пропозиція',
+      minPrice: 'ваша мінімальна ціна', contacts: 'Контакти покупця', changeMin: 'Змінити мінімальну ціну', save: 'Зберегти',
+      allBelow: (max, cur) => `Усі ставки нижчі за ваш мінімум. Найвища — ${max} ${cur}. Можна знизити мінімальну ціну або закрити тендер.`, reply: 'Запропонувати', yourQuote: 'Ваша пропозиція',
       quoteSent: 'Пропозицію надіслано. Покупець побачить її разом з іншими.', bidsCount: (n) => `пропозицій: ${n}`,
       calcHint: 'З вашого розрахунку в калькуляторі (беззбиткова ціна + 10%):', use: 'Використати',
       types: { importer: 'імпортер', processor: 'переробник', trader: 'трейдер', retail: 'рітейл', brand: 'бренд', other: 'інше' },
@@ -23,7 +24,8 @@
       suggest: (s, cur) => `Suggested allocation: ${s.total} of the volume, average price ${s.avgPrice} ${cur}${s.left ? `, ${s.left} still open` : ''}.`,
       select: 'Select checked bids and exchange contacts', pick: 'Select bid', pickSome: 'Check at least one bid.',
       confirm: 'The buyers of the checked bids will see your contacts and you will see theirs. Continue?', close: 'Close tender', closed: 'closed', until: 'until', ended: 'bidding has ended — select bids or close the tender',
-      minPrice: 'your minimum price', contacts: 'Buyer contacts', reply: 'Make an offer', yourQuote: 'Your offer',
+      minPrice: 'your minimum price', contacts: 'Buyer contacts', changeMin: 'Change minimum price', save: 'Save',
+      allBelow: (max, cur) => `All bids are below your minimum. The highest is ${max} ${cur}. You can lower your minimum price or close the tender.`, reply: 'Make an offer', yourQuote: 'Your offer',
       quoteSent: 'Offer sent. The buyer will see it alongside others.', bidsCount: (n) => `offers: ${n}`,
       calcHint: 'From your calculator result (break-even price + 10%):', use: 'Use',
       types: { importer: 'importer', processor: 'processor', trader: 'trader', retail: 'retail', brand: 'brand', other: 'other' },
@@ -85,6 +87,18 @@
       el('td', {}, tag, b.contacts ? el('div', { class: 'contacts' }, `${b.contacts.company}, ${b.contacts.name}, ${b.contacts.email} ${b.contacts.phone || ''}`) : ''));
   }
 
+  function reserveForm(lot) {
+    const input = el('input', { type: 'number', min: '0', step: 'any', required: '', 'aria-label': TX.changeMin });
+    input.value = lot.reservePrice;
+    const form = el('form', { class: 'quote-form' }, input, el('span', { class: 'muted', style: 'align-self:center' }, lot.currency),
+      el('button', { class: 'btn btn-ghost btn-sm', type: 'submit' }, TX.save));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      act(`/api/farm/lots/${lot.id}/reserve`, { reservePrice: input.value });
+    });
+    return el('details', { class: 'costs', style: 'margin-top:12px' }, el('summary', {}, TX.changeMin), form);
+  }
+
   function renderLots(lots) {
     if (!lots.length) return $('lots').replaceChildren(el('p', { class: 'muted' }, TX.noLots));
     $('lots').replaceChildren(...lots.slice().reverse().map((lot) => {
@@ -107,7 +121,10 @@
           el('thead', {}, el('tr', {}, ['', TX.price, TX.qty, TX.buyer, TX.status].map((h) => el('th', {}, h)))),
           tbody)) : el('p', { class: 'muted' }, TX.noBids),
         lot.suggestion.rows.length ? el('p', {}, TX.suggest(lot.suggestion, lot.currency)) : '',
-        actions);
+        lot.status === 'open' && lot.bids.length && !lot.bids.some((b) => b.aboveReserve)
+          ? el('p', { class: 'form-msg err', style: 'display:block' }, TX.allBelow(Math.max(...lot.bids.map((b) => b.price)), lot.currency)) : '',
+        actions,
+        lot.status === 'open' ? reserveForm(lot) : '');
     }));
   }
 

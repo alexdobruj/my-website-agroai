@@ -424,6 +424,17 @@ app.post('/api/farm/lots/:id/select', rateLimit, requireFarmer, (req, res) => {
   res.json({ ok: true });
 });
 
+// Аграрий может поменять свою минимальную цену, пока тендер не закрыт:
+// например, если все ставки оказались ниже минимума, посчитанного от себестоимости.
+app.post('/api/farm/lots/:id/reserve', rateLimit, requireFarmer, (req, res) => {
+  const lot = store.find('lots', req.params.id);
+  if (!lot || lot.farmerId !== req.farmer.id || lot.status !== 'open') return bad(req, res, 'lotClosed');
+  const reservePrice = num((req.body || {}).reservePrice, 1e9);
+  if (!reservePrice) return bad(req, res, 'needLot');
+  store.update('lots', lot.id, { reservePrice });
+  res.json({ ok: true, reservePrice });
+});
+
 app.post('/api/farm/lots/:id/close', rateLimit, requireFarmer, (req, res) => {
   const lot = store.find('lots', req.params.id);
   if (!lot || lot.farmerId !== req.farmer.id) return bad(req, res, 'lotClosed');
