@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grower dashboard — Agro Connect Hub</title>
+  <meta name="robots" content="noindex">
+  <link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/farm">
+  <link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/farm">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Tenders · free</span>
+      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Grower dashboard</h1>
+      <p class="lead">Post a lot with a minimum price — buyers place sealed price offers and you choose the best. Buyer requests you can respond to are here too.</p>
+    </div>
+
+    <div id="login-box" class="grid grid-2" style="align-items:start">
+      <form id="login" class="card form">
+        <div><label for="code">Grower code</label><input id="code" required autocomplete="off" placeholder="F-XXXXXXXXXX"></div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+      <div class="card"><p style="margin:0">No code yet? <a href="/en/join">Register your farm</a> — you get the code right after the form.</p></div>
+    </div>
+
+    <div id="cabinet" hidden>
+      <div class="toolbar"><b id="who"></b><button class="btn btn-ghost btn-sm" id="logout" type="button" style="margin-left:auto">Sign out</button></div>
+
+      <h2>My tenders</h2>
+      <p class="muted">Only you see your minimum price; bids below it cannot be selected. A bid is an offer to negotiate, not a contract — you sign the contract with the buyer directly.</p>
+      <form id="lot-form" class="card form">
+        <h3>New tender</h3>
+        <div class="form-row form-row-3">
+          <div><label for="l-product">Product *</label><input id="l-product" name="product" required maxlength="100"></div>
+          <div><label for="l-cat">Category</label><select id="l-cat" name="category"><option value="grain">Grain</option><option value="oilseeds">Oilseeds</option><option value="fruits">Fruits & berries</option><option value="vegetables">Vegetables</option><option value="nuts">Nuts</option><option value="dried">Dried fruits</option><option value="honey">Honey</option><option value="oil">Oils</option><option value="wine">Wine</option><option value="processed">Processed</option><option value="other">Other</option></select></div>
+          <div><label for="l-basis">Delivery basis</label><select id="l-basis" name="basis"><option value="EXW">EXW</option><option value="FCA">FCA</option><option value="CPT">CPT</option><option value="DAP">DAP</option><option value="FOB">FOB</option><option value="CIF">CIF</option></select></div>
+        </div>
+        <div class="form-row form-row-3">
+          <div><label for="l-qty">Volume *</label><input id="l-qty" name="quantity" type="number" min="0" step="any" required></div>
+          <div><label for="l-unit">Unit</label><select id="l-unit" name="unit"><option value="t">t</option><option value="kg">kg</option><option value="l">l</option><option value="pcs">pcs</option></select></div>
+          <div><label for="l-min">Minimum lot</label><input id="l-min" name="minLot" type="number" min="0" step="any"></div>
+        </div>
+        <div class="form-row form-row-3">
+          <div><label for="l-reserve">Minimum price per unit *</label><input id="l-reserve" name="reservePrice" type="number" min="0" step="any" required></div>
+          <div><label for="l-currency">Currency</label><select id="l-currency" name="currency"><option>UAH</option><option>USD</option><option>EUR</option></select></div>
+          <div><label for="l-deadline">Accept bids until *</label><input id="l-deadline" name="deadline" type="date" required></div>
+        </div>
+        <div id="calc-hint" class="btn-row" hidden></div>
+        <div><label for="l-loc">Where the goods are</label><input id="l-loc" name="location" maxlength="150"></div>
+        <div><label for="l-quality">Quality, packaging, documents</label><textarea id="l-quality" name="quality" maxlength="1000"></textarea></div>
+        <p class="muted" style="margin:0">Buyers see your contacts only after you select their bids.</p>
+        <button class="btn btn-primary" type="submit">Publish tender</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+      <div id="lots" class="grid" style="margin-top:20px"></div>
+
+      <h2 style="margin-top:48px">Buyer requests</h2>
+      <p class="muted">Buyers are looking for products. Offer your price and volume — the buyer's maximum price is hidden, so offer a fair price. Several farms can fill one request together. If the buyer selects your offer, they will see your contacts and you will see theirs.</p>
+      <div id="rfqs" class="grid"></div>
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="/js/main.js"></script>
+<script src="/js/farm.js"></script>
+</body>
+</html>

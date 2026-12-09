@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабінет аграрія — Agro Connect Hub</title>
+  <meta name="robots" content="noindex">
+  <link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/farm">
+  <link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/farm">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Тендери · безкоштовно</span>
+      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Кабінет аграрія</h1>
+      <p class="lead">Виставте лот з мінімальною ціною — покупці роблять закриті цінові пропозиції, а ви обираєте найкращі. Також тут заявки покупців, на які можна відповісти.</p>
+    </div>
+
+    <div id="login-box" class="grid grid-2" style="align-items:start">
+      <form id="login" class="card form">
+        <div><label for="code">Код аграрія</label><input id="code" required autocomplete="off" placeholder="F-XXXXXXXXXX"></div>
+        <button class="btn btn-primary" type="submit">Увійти</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+      <div class="card"><p style="margin:0">Коду ще немає? <a href="/join">Зареєструйте господарство</a> — код ви отримаєте одразу після анкети.</p></div>
+    </div>
+
+    <div id="cabinet" hidden>
+      <div class="toolbar"><b id="who"></b><button class="btn btn-ghost btn-sm" id="logout" type="button" style="margin-left:auto">Вийти</button></div>
+
+      <h2>Мої тендери</h2>
+      <p class="muted">Мінімальну ціну бачите лише ви. Ставки нижче за неї не пропонуються до вибору. Ставка — це пропозиція почати переговори, а не договір: договір ви укладаєте з покупцем напряму.</p>
+      <form id="lot-form" class="card form">
+        <h3>Новий тендер</h3>
+        <div class="form-row form-row-3">
+          <div><label for="l-product">Продукт *</label><input id="l-product" name="product" required maxlength="100"></div>
+          <div><label for="l-cat">Категорія</label><select id="l-cat" name="category"><option value="grain">Зернові</option><option value="oilseeds">Олійні</option><option value="fruits">Фрукти, ягоди</option><option value="vegetables">Овочі</option><option value="nuts">Горіхи</option><option value="dried">Сухофрукти</option><option value="honey">Мед</option><option value="oil">Олія</option><option value="wine">Вино</option><option value="processed">Переробка</option><option value="other">Інше</option></select></div>
+          <div><label for="l-basis">Базис поставки</label><select id="l-basis" name="basis"><option value="EXW">EXW</option><option value="FCA">FCA</option><option value="CPT">CPT</option><option value="DAP">DAP</option><option value="FOB">FOB</option><option value="CIF">CIF</option></select></div>
+        </div>
+        <div class="form-row form-row-3">
+          <div><label for="l-qty">Обсяг *</label><input id="l-qty" name="quantity" type="number" min="0" step="any" required></div>
+          <div><label for="l-unit">Од.</label><select id="l-unit" name="unit"><option value="t">т</option><option value="kg">кг</option><option value="l">л</option><option value="pcs">шт</option></select></div>
+          <div><label for="l-min">Мінімальна партія</label><input id="l-min" name="minLot" type="number" min="0" step="any"></div>
+        </div>
+        <div class="form-row form-row-3">
+          <div><label for="l-reserve">Мінімальна ціна за од. *</label><input id="l-reserve" name="reservePrice" type="number" min="0" step="any" required></div>
+          <div><label for="l-currency">Валюта</label><select id="l-currency" name="currency"><option>UAH</option><option>USD</option><option>EUR</option></select></div>
+          <div><label for="l-deadline">Приймати ставки до *</label><input id="l-deadline" name="deadline" type="date" required></div>
+        </div>
+        <div id="calc-hint" class="btn-row" hidden></div>
+        <div><label for="l-loc">Де знаходиться товар</label><input id="l-loc" name="location" maxlength="150"></div>
+        <div><label for="l-quality">Якість, пакування, документи</label><textarea id="l-quality" name="quality" maxlength="1000"></textarea></div>
+        <p class="muted" style="margin:0">Ваші контакти покупці побачать лише після того, як ви оберете їхні ставки.</p>
+        <button class="btn btn-primary" type="submit">Опублікувати тендер</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+      <div id="lots" class="grid" style="margin-top:20px"></div>
+
+      <h2 style="margin-top:48px">Заявки покупців</h2>
+      <p class="muted">Покупці шукають продукцію. Запропонуйте свою ціну та обсяг — максимальну ціну покупця не видно, тож пропонуйте чесну ціну. Кілька господарств можуть разом закрити одну заявку. Якщо покупець обере вашу пропозицію, він побачить ваші контакти, а ви — його.</p>
+      <div id="rfqs" class="grid"></div>
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="/js/main.js"></script>
+<script src="/js/farm.js"></script>
+</body>
+</html>

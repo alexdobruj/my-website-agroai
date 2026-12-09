@@ -41,6 +41,8 @@
   const STATUSES = {
     farmers: ['active', 'hidden'],
     buyers: ['active', 'blocked'],
+    lots: ['open', 'closed', 'cancelled'],
+    rfqs: ['open', 'closed', 'cancelled'],
     leads: ['new', 'in_progress', 'won', 'lost'],
     requests: ['new', 'in_progress', 'deal', 'lost'],
     calcs: ['new', 'contacted', 'client', 'lost'],
@@ -76,7 +78,7 @@
   }
 
   function renderTabs() {
-    const tabs = [['calcs', 'Калькулятор'], ['waitlist', 'Ждут новые функции'], ['farmers', 'Аграрии'], ['buyers', 'Покупатели'], ['requests', 'Запросы покупателей'], ['leads', 'Заявки с сайта'], ['offers', 'Предложения']];
+    const tabs = [['calcs', 'Калькулятор'], ['waitlist', 'Ждут новые функции'], ['farmers', 'Аграрии'], ['buyers', 'Покупатели'], ['lots', 'Тендеры'], ['rfqs', 'Заявки покупателей'], ['requests', 'Запросы покупателей'], ['leads', 'Заявки с сайта'], ['offers', 'Предложения']];
     $('tabs').replaceChildren(...tabs.map(([key, label]) =>
       el('button', { type: 'button', class: key === tab ? 'active' : '', onclick: () => { tab = key; renderTabs(); render(); } },
         `${label} (${data[key].length})`)));
@@ -121,6 +123,18 @@
         place(f.country, f.region),
         f.certifications.map((c) => LABELS.cert[c] || c).join(', ') || '—',
         f.goals.join(', ') || '—', levelSelect(f), statusSelect('farmers', f)]);
+    } else if (tab === 'lots' || tab === 'rfqs') {
+      const lots = tab === 'lots';
+      const farmers = farmerById();
+      const buyersById = new Map(data.buyers.map((x) => [x.id, x]));
+      const offersOf = (id) => (lots ? data.bids.filter((x) => x.lotId === id) : data.quotes.filter((x) => x.rfqId === id));
+      head = ['Дата', lots ? 'Аграрий' : 'Покупатель', 'Продукт', 'Объём', lots ? 'Мин. цена' : 'Макс. цена', 'Срок', 'Предложения (цена × объём, статус)', 'Статус'];
+      body = rows.map((l) => {
+        const owner = lots ? (farmers.get(l.farmerId) || {}).company : (buyersById.get(l.buyerId) || {}).company;
+        return [fmtDate(l.createdAt), owner || '—', `${l.product} (${l.basis})`, `${l.quantity} ${l.unit}`,
+          `${lots ? l.reservePrice : l.maxPrice} ${l.currency}`, l.deadline,
+          offersOf(l.id).map((x) => el('div', {}, `${x.price} × ${x.quantity} — ${x.status}`)), statusSelect(tab, l)];
+      });
     } else if (tab === 'buyers') {
       head = ['Дата', 'Компания', 'Контакт', 'Страна', 'Тип', 'Ищет', 'Код доступа', 'Статус'];
       body = rows.map((b) => [fmtDate(b.createdAt), el('b', {}, b.company),

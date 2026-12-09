@@ -318,3 +318,36 @@ details.faq p { margin: 10px 0 0; color: var(--muted); }
 .level { display: inline-block; font-size: .78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #eef0ec; color: var(--muted); white-space: nowrap; }
 .level-1, .level-2 { background: var(--green-100); color: var(--green-700); }
 .level-3 { background: var(--green-700); color: #fff; }
+
+/* тендеры */
+.lot h3 { margin-bottom: 4px; }
+.lot .table-wrap { margin: 10px 0; }
+.contacts { margin-top: 6px; padding: 8px 10px; background: var(--wheat-100); border-radius: 8px; font-weight: 600; font-size: .9rem; }
+.quote-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: start; margin-top: 10px; }
+.quote-form .form-msg { grid-column: 1 / -1; }
+.tabs-market { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 18px; }
+.tabs-market button { border: 1px solid var(--line); background: #fff; padding: 9px 16px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.tabs-market button.active { background: var(--green-700); color: #fff; border-color: var(--green-700); }
+@media (max-width: 720px) { .quote-form { grid-template-columns: 1fr; } }
+
+/* Элементы сетки не должны распирать колонку длинным содержимым
+   (select с длинными вариантами, таблицы): иначе на телефоне страница шире экрана. */
+.grid > *, .form > *, .form-row > *, .steps > *, .chain > *, .team > *, .stats > *,
+.quote-form > *, .flow-step > *, .cost-grid > *, .product-row > * { min-width: 0; }
+select, input, textarea { max-width: 100%; }
+.toolbar > * { min-width: 0; }
+
+/* Подписи к галочкам со ссылками должны переноситься по словам, а длинный email в подвале — не вылезать за экран. */
+.checks label { display: block; position: relative; padding-left: 26px; }
+.checks label input { position: absolute; left: 0; top: .28em; margin: 0; }
+.footer a { overflow-wrap: anywhere; }
+
+/* Меню сворачивается в «бургер» уже на планшетной ширине: украинские пункты длиннее и не помещаются в строку. */
+@media (max-width: 1000px) {
+  .nav-toggle { display: block; }
+  .nav {
+    display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column;
+    background: var(--bg); border-bottom: 1px solid var(--line); padding: 16px 20px; align-items: flex-start;
+  }
+  .nav.open { display: flex; }
+}

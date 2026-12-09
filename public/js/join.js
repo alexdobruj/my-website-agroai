@@ -1,8 +1,8 @@
 // Анкета аграрія (/join, /en/join) → POST /api/farmers
 (() => {
   const TEXT = {
-    uk: { ok: 'Готово! Ваші пропозиції вже в каталозі для зареєстрованих покупців. Позначка перевірки з\'явиться, коли ми підтвердимо дані.' },
-    en: { ok: 'Done! Your offers are now in the catalogue for registered buyers. A verification badge will appear once we confirm your data.' },
+    uk: { cabinet: 'Відкрити кабінет аграрія', code: (c) => `Ваш код аграрія: ${c} — збережіть його.`, ok: 'Готово! Ваші пропозиції вже в каталозі для зареєстрованих покупців. Позначка перевірки з\'явиться, коли ми підтвердимо дані.' },
+    en: { cabinet: 'Open grower dashboard', code: (c) => `Your grower code: ${c} — keep it safe.`, ok: 'Done! Your offers are now in the catalogue for registered buyers. A verification badge will appear once we confirm your data.' },
   }[LANG];
 
   const productsEl = document.getElementById('products');
@@ -62,12 +62,17 @@
     const btn = form.querySelector('[type=submit]');
     btn.disabled = true;
     try {
-      await postJSON('/api/farmers', data);
+      const res = await postJSON('/api/farmers', data);
       form.reset();
       syncRegion();
       productsEl.innerHTML = '';
       addProduct();
       showMsg(msg, TEXT.ok, true);
+      // личный код агрария → кабинет (тендеры и заявки покупателей)
+      const href = (LANG === 'en' ? '/en/farm#' : '/farm#') + res.accessCode;
+      msg.append(el('div', { style: 'margin-top:8px' }, TEXT.code(res.accessCode), ' ',
+        el('a', { href, class: 'btn btn-primary btn-sm' }, TEXT.cabinet)));
+      track('farmer_register');
     } catch (err) {
       showMsg(msg, err.message, false);
     } finally {

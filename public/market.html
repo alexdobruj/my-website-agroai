@@ -36,7 +36,7 @@
         </div>
         <div class="form-row">
           <div><label for="g-country">Країна *</label><select id="g-country" name="country" required data-countries></select></div>
-          <div><label for="g-type">Тип компанії</label><select id="g-type" name="buyerType"><option value="importer">Імпортер</option><option value="processor">Переробник</option><option value="trader">Трейдер</option><option value="retail">Рітейл / дистрибуція</option><option value="other">Інше</option></select></div>
+          <div><label for="g-type">Тип компанії</label><select id="g-type" name="buyerType"><option value="importer">Імпортер</option><option value="processor">Переробник</option><option value="trader">Трейдер</option><option value="retail">Рітейл / дистрибуція</option><option value="brand">Бренд / власна торгова марка (Amazon тощо)</option><option value="other">Інше</option></select></div>
         </div>
         <div><label for="g-int">Що шукаєте</label><textarea id="g-int" name="interests" maxlength="500" placeholder="Продукти, обсяги, країна призначення"></textarea></div>
         <div class="checks"><label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> та <a href="/terms" target="_blank">умовами використання</a> *</label></div>
@@ -54,6 +54,8 @@
 
     <div id="catalog" hidden>
       <div class="form-msg ok" id="code-note" hidden></div>
+      <div class="tabs-market" id="mtabs"><button type="button" data-tab="catalog" class="active">Каталог</button><button type="button" data-tab="tenders">Тендери аграріїв</button><button type="button" data-tab="rfqs">Мої заявки</button><button type="button" data-tab="bids">Мої ставки</button></div>
+      <div data-panel="catalog">
       <div class="toolbar">
         <input id="q" placeholder="Пошук за продуктом">
         <select id="cat"></select>
@@ -67,6 +69,40 @@
         </table>
       </div>
       <p class="muted" id="empty" hidden style="margin-top:16px">Поки немає пропозицій за обраними фільтрами.</p>
+      </div>
+      <div data-panel="tenders" hidden>
+        <p class="muted">Аграрії виставили лоти з мінімальною ціною, яку бачать лише вони. Ваша ставка закрита: інші покупці її не бачать. Ставка — це пропозиція почати переговори, а не договір. Якщо аграрій обере вашу ставку, ви побачите контакти одне одного.</p>
+        <div id="lots" class="grid"></div>
+      </div>
+      <div data-panel="rfqs" hidden>
+        <form id="rfq-form" class="card form">
+          <h3>Нова заявка на закупівлю</h3>
+          <p class="muted" style="margin:0">Опишіть, що вам потрібно. Аграрії запропонують ціну та обсяг. Вашу максимальну ціну бачите лише ви. Кілька господарств можуть разом закрити обсяг.</p>
+          <div class="form-row form-row-3">
+            <div><label for="q-product">Продукт *</label><input id="q-product" name="product" required maxlength="100"></div>
+            <div><label for="q-cat">Категорія</label><select id="q-cat" name="category"><option value="grain">Зернові</option><option value="oilseeds">Олійні</option><option value="fruits">Фрукти, ягоди</option><option value="vegetables">Овочі</option><option value="nuts">Горіхи</option><option value="dried">Сухофрукти</option><option value="honey">Мед</option><option value="oil">Олія</option><option value="wine">Вино</option><option value="processed">Переробка</option><option value="other">Інше</option></select></div>
+            <div><label for="q-basis">Базис поставки</label><select id="q-basis" name="basis"><option value="FCA">FCA</option><option value="EXW">EXW</option><option value="CPT">CPT</option><option value="DAP">DAP</option><option value="FOB">FOB</option><option value="CIF">CIF</option></select></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div><label for="q-qty">Обсяг *</label><input id="q-qty" name="quantity" type="number" min="0" step="any" required></div>
+            <div><label for="q-unit">Од.</label><select id="q-unit" name="unit"><option value="t">т</option><option value="kg">кг</option><option value="l">л</option><option value="pcs">шт</option></select></div>
+            <div><label for="q-min">Мінімальна партія від одного господарства</label><input id="q-min" name="minLot" type="number" min="0" step="any"></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div><label for="q-max">Максимальна ціна за од. *</label><input id="q-max" name="maxPrice" type="number" min="0" step="any" required></div>
+            <div><label for="q-currency">Валюта</label><select id="q-currency" name="currency"><option>USD</option><option>EUR</option><option>UAH</option></select></div>
+            <div><label for="q-deadline">Приймати пропозиції до *</label><input id="q-deadline" name="deadline" type="date" required></div>
+          </div>
+          <div><label for="q-dest">Країна доставки</label><select id="q-dest" name="destination" data-countries></select></div>
+          <div><label for="q-quality">Вимоги до якості, пакування, документів</label><textarea id="q-quality" name="quality" maxlength="1000"></textarea></div>
+          <button class="btn btn-primary" type="submit">Опублікувати заявку</button>
+          <div class="form-msg" role="status"></div>
+        </form>
+        <div id="my-rfqs" class="grid" style="margin-top:20px"></div>
+      </div>
+      <div data-panel="bids" hidden>
+        <div id="my-bids" class="grid"></div>
+      </div>
     </div>
   </div>
 </main>

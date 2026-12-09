@@ -36,7 +36,7 @@
         </div>
         <div class="form-row">
           <div><label for="g-country">Country *</label><select id="g-country" name="country" required data-countries></select></div>
-          <div><label for="g-type">Company type</label><select id="g-type" name="buyerType"><option value="importer">Importer</option><option value="processor">Processor</option><option value="trader">Trader</option><option value="retail">Retail / distribution</option><option value="other">Other</option></select></div>
+          <div><label for="g-type">Company type</label><select id="g-type" name="buyerType"><option value="importer">Importer</option><option value="processor">Processor</option><option value="trader">Trader</option><option value="retail">Retail / distribution</option><option value="brand">Brand / private label (Amazon etc.)</option><option value="other">Other</option></select></div>
         </div>
         <div><label for="g-int">What you're sourcing</label><textarea id="g-int" name="interests" maxlength="500" placeholder="Products, volumes, destination"></textarea></div>
         <div class="checks"><label><input type="checkbox" name="consent" required> I agree to the <a href="/en/privacy" target="_blank">processing of personal data</a> and the <a href="/en/terms" target="_blank">terms of use</a> *</label></div>
@@ -54,6 +54,8 @@
 
     <div id="catalog" hidden>
       <div class="form-msg ok" id="code-note" hidden></div>
+      <div class="tabs-market" id="mtabs"><button type="button" data-tab="catalog" class="active">Catalogue</button><button type="button" data-tab="tenders">Grower tenders</button><button type="button" data-tab="rfqs">My requests</button><button type="button" data-tab="bids">My bids</button></div>
+      <div data-panel="catalog">
       <div class="toolbar">
         <input id="q" placeholder="Search products">
         <select id="cat"></select>
@@ -67,6 +69,40 @@
         </table>
       </div>
       <p class="muted" id="empty" hidden style="margin-top:16px">No offers match the selected filters yet.</p>
+      </div>
+      <div data-panel="tenders" hidden>
+        <p class="muted">Growers have posted lots with a minimum price only they can see. Your bid is sealed — other buyers do not see it. A bid is an offer to negotiate, not a contract. If the grower selects your bid, you will see each other's contacts.</p>
+        <div id="lots" class="grid"></div>
+      </div>
+      <div data-panel="rfqs" hidden>
+        <form id="rfq-form" class="card form">
+          <h3>New purchase request</h3>
+          <p class="muted" style="margin:0">Describe what you need — growers will offer price and volume. Only you see your maximum price. Several farms can fill the volume together.</p>
+          <div class="form-row form-row-3">
+            <div><label for="q-product">Product *</label><input id="q-product" name="product" required maxlength="100"></div>
+            <div><label for="q-cat">Category</label><select id="q-cat" name="category"><option value="grain">Grain</option><option value="oilseeds">Oilseeds</option><option value="fruits">Fruits & berries</option><option value="vegetables">Vegetables</option><option value="nuts">Nuts</option><option value="dried">Dried fruits</option><option value="honey">Honey</option><option value="oil">Oils</option><option value="wine">Wine</option><option value="processed">Processed</option><option value="other">Other</option></select></div>
+            <div><label for="q-basis">Delivery basis</label><select id="q-basis" name="basis"><option value="FCA">FCA</option><option value="EXW">EXW</option><option value="CPT">CPT</option><option value="DAP">DAP</option><option value="FOB">FOB</option><option value="CIF">CIF</option></select></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div><label for="q-qty">Volume *</label><input id="q-qty" name="quantity" type="number" min="0" step="any" required></div>
+            <div><label for="q-unit">Unit</label><select id="q-unit" name="unit"><option value="t">t</option><option value="kg">kg</option><option value="l">l</option><option value="pcs">pcs</option></select></div>
+            <div><label for="q-min">Minimum lot per farm</label><input id="q-min" name="minLot" type="number" min="0" step="any"></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div><label for="q-max">Maximum price per unit *</label><input id="q-max" name="maxPrice" type="number" min="0" step="any" required></div>
+            <div><label for="q-currency">Currency</label><select id="q-currency" name="currency"><option>USD</option><option>EUR</option><option>UAH</option></select></div>
+            <div><label for="q-deadline">Accept offers until *</label><input id="q-deadline" name="deadline" type="date" required></div>
+          </div>
+          <div><label for="q-dest">Destination country</label><select id="q-dest" name="destination" data-countries></select></div>
+          <div><label for="q-quality">Quality, packaging, document requirements</label><textarea id="q-quality" name="quality" maxlength="1000"></textarea></div>
+          <button class="btn btn-primary" type="submit">Publish request</button>
+          <div class="form-msg" role="status"></div>
+        </form>
+        <div id="my-rfqs" class="grid" style="margin-top:20px"></div>
+      </div>
+      <div data-panel="bids" hidden>
+        <div id="my-bids" class="grid"></div>
+      </div>
     </div>
   </div>
 </main>
