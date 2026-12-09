@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Закритий маркетплейс — Agro Connect Hub</title>
-  <meta name="robots" content="noindex">
+  <title>Каталог для покупців — Agro Connect Hub</title>
   <link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/market">
   <link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/market">
   <link rel="canonical" href="https://agroconnecthub.com/market">
@@ -18,28 +17,52 @@
 <main class="section">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Лише за запрошенням</span>
-      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Закритий маркетплейс аграріїв</h1>
-      <p class="lead">Перевірені українські постачальники з документами. Контакти постачальника відкриваються лише після того, як він погодиться на ваш запит. Сервіс безкоштовний.</p>
+      <span class="eyebrow">Для покупців · безкоштовно</span>
+      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Каталог аграрної продукції</h1>
+      <p class="lead">Пропозиції господарств з різних країн. Перегляд — після безкоштовної реєстрації. Контакти постачальника відкриваються лише тоді, коли він погодиться на ваш запит.</p>
     </div>
 
-    <form id="login" class="card form" style="max-width:460px">
-      <div><label for="invite">Інвайт-код покупця</label><input id="invite" required autocomplete="off"></div>
-      <button class="btn btn-primary" type="submit">Увійти</button>
-      <div class="form-msg" role="status"></div>
-      <p class="muted" style="margin:0">Немає коду? <a href="/#contact">Запросіть доступ</a> — ми перевіряємо кожного покупця.</p>
-    </form>
+    <div id="access" class="grid grid-2" style="align-items:start">
+      <form id="register" class="card form">
+        <h3>Реєстрація покупця</h3>
+        <p class="muted" style="margin:0">Займає хвилину. Код доступу ви отримаєте одразу.</p>
+        <div class="form-row">
+          <div><label for="g-company">Компанія *</label><input id="g-company" name="company" required maxlength="150"></div>
+          <div><label for="g-name">Ім'я *</label><input id="g-name" name="name" required maxlength="100"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="g-email">Email *</label><input id="g-email" name="email" type="email" required maxlength="150"></div>
+          <div><label for="g-phone">Телефон / WhatsApp</label><input id="g-phone" name="phone" maxlength="40"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="g-country">Країна *</label><select id="g-country" name="country" required data-countries></select></div>
+          <div><label for="g-type">Тип компанії</label><select id="g-type" name="buyerType"><option value="importer">Імпортер</option><option value="processor">Переробник</option><option value="trader">Трейдер</option><option value="retail">Рітейл / дистрибуція</option><option value="other">Інше</option></select></div>
+        </div>
+        <div><label for="g-int">Що шукаєте</label><textarea id="g-int" name="interests" maxlength="500" placeholder="Продукти, обсяги, країна призначення"></textarea></div>
+        <div class="checks"><label><input type="checkbox" name="consent" required> Погоджуюся з <a href="/privacy" target="_blank">обробкою персональних даних</a> та <a href="/terms" target="_blank">умовами використання</a> *</label></div>
+        <button class="btn btn-primary" type="submit">Зареєструватися та відкрити каталог</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+
+      <form id="login" class="card form">
+        <h3>Вже маєте код?</h3>
+        <div><label for="invite">Код доступу</label><input id="invite" required autocomplete="off" placeholder="B-XXXXXXXXXX"></div>
+        <button class="btn btn-ghost" type="submit">Увійти</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+    </div>
 
     <div id="catalog" hidden>
+      <div class="form-msg ok" id="code-note" hidden></div>
       <div class="toolbar">
         <input id="q" placeholder="Пошук за продуктом">
         <select id="cat"></select>
-        <select id="region"></select>
+        <select id="country"></select>
         <button class="btn btn-ghost btn-sm" id="logout" type="button">Вийти</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Продукт</th><th>Категорія</th><th>Обсяг / рік</th><th>Сезон</th><th>Постачальник</th><th>Регіон</th><th>Сертифікати</th><th></th></tr></thead>
+          <thead><tr><th>Продукт</th><th>Категорія</th><th>Обсяг / рік</th><th>Сезон</th><th>Постачальник</th><th>Країна, регіон</th><th>Сертифікати</th><th>Перевірка</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>

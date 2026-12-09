@@ -19,9 +19,9 @@ const I18N = {
     nav: [['/', 'Головна'], ['/agro', 'Як це працює'], ['/join', 'Аграріям'], ['/market', 'Покупцям'], ['/calculator', 'Калькулятор', 'безкоштовно']],
     contact: "Зв'язатися",
     menu: 'Меню',
-    tagline: 'Безкоштовний майданчик, що поєднує перевірених аграріїв і покупців в Україні та світі.',
+    tagline: 'Безкоштовний майданчик, що поєднує аграріїв і покупців з усього світу.',
     fDirections: 'Платформа', fPlatform: 'Документи', fContacts: 'Контакти',
-    fLinks: [['/agro', 'Як це працює'], ['/join', 'Реєстрація аграріїв'], ['/market', 'Вхід для покупців'], ['/calculator', 'Калькулятор рентабельності']],
+    fLinks: [['/agro', 'Як це працює'], ['/join', 'Реєстрація аграріїв'], ['/market', 'Каталог для покупців'], ['/calculator', 'Калькулятор рентабельності']],
     fPlatformLinks: [['/terms', 'Умови використання'], ['/privacy', 'Політика конфіденційності']],
     fIt: 'Для бізнесу: ІТ-послуги (SAP / ERP)',
     legal: 'ТОВ «Агро Консалтинговий Холдинг»',
@@ -35,9 +35,9 @@ const I18N = {
     nav: [['/', 'Home'], ['/agro', 'How it works'], ['/join', 'For growers'], ['/market', 'For buyers']],
     contact: 'Contact us',
     menu: 'Menu',
-    tagline: 'A free platform connecting verified growers and buyers in Ukraine and worldwide.',
+    tagline: 'A free platform connecting growers and buyers worldwide.',
     fDirections: 'Platform', fPlatform: 'Legal', fContacts: 'Contacts',
-    fLinks: [['/agro', 'How it works'], ['/join', 'Grower registration'], ['/market', 'Buyer access']],
+    fLinks: [['/agro', 'How it works'], ['/join', 'Grower registration'], ['/market', 'Buyer catalogue']],
     fPlatformLinks: [['/terms', 'Terms of use'], ['/privacy', 'Privacy policy']],
     fIt: 'For business: IT services (SAP / ERP)',
     legal: 'Agro Consulting Holding LLC',
@@ -104,7 +104,7 @@ function renderLayout() {
           </ul></div>
         </div>
         <div class="footer-bottom">© ${new Date().getFullYear()} ${BRAND.name} · ${T.legal}. ${T.rights}
-          <span style="float:right"><a href="${link('/it')}">${T.fIt}</a></span></div>
+          <span style="float:right"><a href="${LANG === 'en' ? '/it/en/' : '/it/'}">${T.fIt}</a></span></div>
       </div>`;
   }
 
@@ -330,6 +330,23 @@ LABELS.region = REGIONS;
 // <select data-regions> заповнюється списком областей
 document.querySelectorAll('select[data-regions]').forEach((sel) => {
   Object.entries(REGIONS).forEach(([value, label]) => sel.append(el('option', { value }, label)));
+});
+
+// Страны: храним ISO-код, название — на языке страницы через Intl.DisplayNames.
+// Россию и Беларусь не включаем: санкционные ограничения на торговлю.
+const COUNTRY_CODES = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI CV KH CM CA KY CF TD CL CN CO KM CG CD CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GF PF GA GM GE DE GH GR GL GD GP GU GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU MX FM MD MC MN ME MA MZ MM NA NP NL NC NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM UG UA AE GB US UY UZ VU VE VN YE ZM ZW'.split(' ').filter((c) => c !== 'BY');
+const countryName = (() => {
+  let dn = null;
+  try { dn = new Intl.DisplayNames([LANG === 'en' ? 'en' : 'uk'], { type: 'region' }); } catch (e) {}
+  return (code) => (code && dn ? dn.of(code) : code || '');
+})();
+// <select data-countries> — список стран по алфавиту, Украина первой
+document.querySelectorAll('select[data-countries]').forEach((sel) => {
+  const sorted = COUNTRY_CODES.filter((c) => c !== 'UA')
+    .map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1], LANG));
+  sel.append(el('option', { value: 'UA' }, countryName('UA')));
+  sorted.forEach(([value, label]) => sel.append(el('option', { value }, label)));
+  if (sel.dataset.default) sel.value = sel.dataset.default;
 });
 
 captureSource();

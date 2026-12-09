@@ -36,10 +36,11 @@
   let token = '';
   try { token = sessionStorage.getItem('agroai-admin') || ''; } catch (e) {}
   let data = null;
-  let tab = 'calcs';
+  let tab = 'farmers';
 
   const STATUSES = {
-    farmers: ['pending', 'verified', 'rejected'],
+    farmers: ['active', 'hidden'],
+    buyers: ['active', 'blocked'],
     leads: ['new', 'in_progress', 'won', 'lost'],
     requests: ['new', 'in_progress', 'deal', 'lost'],
     calcs: ['new', 'contacted', 'client', 'lost'],
@@ -75,7 +76,7 @@
   }
 
   function renderTabs() {
-    const tabs = [['calcs', 'Калькулятор'], ['waitlist', 'Ждут новые функции'], ['farmers', 'Аграрии'], ['requests', 'Запросы покупателей'], ['leads', 'Заявки с сайта'], ['offers', 'Предложения']];
+    const tabs = [['calcs', 'Калькулятор'], ['waitlist', 'Ждут новые функции'], ['farmers', 'Аграрии'], ['buyers', 'Покупатели'], ['requests', 'Запросы покупателей'], ['leads', 'Заявки с сайта'], ['offers', 'Предложения']];
     $('tabs').replaceChildren(...tabs.map(([key, label]) =>
       el('button', { type: 'button', class: key === tab ? 'active' : '', onclick: () => { tab = key; renderTabs(); render(); } },
         `${label} (${data[key].length})`)));
@@ -92,6 +93,20 @@
     return sel;
   }
 
+  // Уровень проверки аграрія: 0 — данные от аграрія … 3 — документы просмотрены
+  const LEVELS = ['0 · данные аграрія', '1 · контакт', '2 · реестр', '3 · документы'];
+  function levelSelect(row) {
+    const sel = el('select', { onchange: async () => {
+      try {
+        await api(`/api/admin/farmers/${row.id}`, { method: 'PATCH', body: JSON.stringify({ level: Number(sel.value) }) });
+        row.level = Number(sel.value);
+      } catch (err) { alert(err.message); sel.value = String(row.level || 0); }
+    } }, LEVELS.map((l, i) => el('option', { value: String(i) }, l)));
+    sel.value = String(row.level || 0);
+    return sel;
+  }
+  const place = (c, r) => [countryName(c), c === 'UA' ? LABELS.region[r] : r].filter(Boolean).join(', ') || '—';
+
   const farmerById = () => new Map(data.farmers.map((f) => [f.id, f]));
   const offerById = () => new Map(data.offers.map((o) => [o.id, o]));
 
@@ -100,12 +115,17 @@
     let head = [];
     let body = [];
     if (tab === 'farmers') {
-      head = ['Дата', 'Код', 'Хозяйство', 'Контакт', 'Область', 'Сертификаты', 'Цели', 'Статус'];
+      head = ['Дата', 'Код', 'Хозяйство', 'Контакт', 'Страна, регион', 'Сертификаты', 'Цели', 'Проверка', 'Статус'];
       body = rows.map((f) => [fmtDate(f.createdAt), f.supplierCode, [el('b', {}, f.company), el('div', { class: 'muted' }, f.hectares ? `${f.hectares} га · учёт: ${f.hasErp}` : `учёт: ${f.hasErp}`)],
         [f.contactName, el('div', { class: 'muted' }, f.email), el('div', { class: 'muted' }, f.phone)],
-        LABELS.region[f.region] || f.region || f.country,
+        place(f.country, f.region),
         f.certifications.map((c) => LABELS.cert[c] || c).join(', ') || '—',
-        f.goals.join(', ') || '—', statusSelect('farmers', f)]);
+        f.goals.join(', ') || '—', levelSelect(f), statusSelect('farmers', f)]);
+    } else if (tab === 'buyers') {
+      head = ['Дата', 'Компания', 'Контакт', 'Страна', 'Тип', 'Ищет', 'Код доступа', 'Статус'];
+      body = rows.map((b) => [fmtDate(b.createdAt), el('b', {}, b.company),
+        [b.name, el('div', { class: 'muted' }, b.email), el('div', { class: 'muted' }, b.phone)],
+        countryName(b.country), b.buyerType, b.interests || '—', el('code', {}, b.accessCode), statusSelect('buyers', b)]);
     } else if (tab === 'requests') {
       const farmers = farmerById();
       const offers = offerById();

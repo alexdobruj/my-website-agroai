@@ -4,13 +4,13 @@
     <loc>https://agroconnecthub.com/</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/en/</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/calculator</loc>
@@ -19,60 +19,72 @@
     <loc>https://agroconnecthub.com/agro</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/agro"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/agro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/agro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/agro"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/en/agro</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/agro"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/agro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/agro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/agro"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/join</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/join"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/join"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/join"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/join"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/en/join</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/join"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/join"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/join"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/join"/>
+  </url>
+  <url>
+    <loc>https://agroconnecthub.com/market</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/market"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/market"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/market"/>
+  </url>
+  <url>
+    <loc>https://agroconnecthub.com/en/market</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/market"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/market"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/market"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/terms</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/terms"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/terms"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/en/terms</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/terms"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/terms"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/privacy</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/privacy"/>
   </url>
   <url>
     <loc>https://agroconnecthub.com/en/privacy</loc>
     <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/privacy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/privacy"/>
   </url>
   <url>
-    <loc>https://agroconnecthub.com/it</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/it"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/it"/>
+    <loc>https://agroconnecthub.com/it/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/it/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/it/en/"/>
   </url>
   <url>
-    <loc>https://agroconnecthub.com/en/it</loc>
-    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/it"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/it"/>
+    <loc>https://agroconnecthub.com/it/en/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agroconnecthub.com/it/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/it/en/"/>
   </url>
 </urlset>

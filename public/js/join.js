@@ -1,8 +1,8 @@
 // Анкета аграрія (/join, /en/join) → POST /api/farmers
 (() => {
   const TEXT = {
-    uk: { ok: 'Анкету надіслано! Ми перевіримо дані та звʼяжемося з вами.' },
-    en: { ok: 'Your application has been sent! We will review it and get in touch.' },
+    uk: { ok: 'Готово! Ваші пропозиції вже в каталозі для зареєстрованих покупців. Позначка перевірки з\'явиться, коли ми підтвердимо дані.' },
+    en: { ok: 'Done! Your offers are now in the catalogue for registered buyers. A verification badge will appear once we confirm your data.' },
   }[LANG];
 
   const productsEl = document.getElementById('products');
@@ -18,6 +18,18 @@
     if (productsEl.children.length < 10) addProduct();
   });
   addProduct();
+
+  // Украина — список областей, другие страны — свободное поле региона
+  const countrySel = document.getElementById('f-country');
+  function syncRegion() {
+    const ua = countrySel.value === 'UA';
+    document.getElementById('region-ua').hidden = !ua;
+    document.getElementById('f-region').disabled = !ua;
+    document.getElementById('region-other').hidden = ua;
+    document.getElementById('f-region-other').disabled = ua;
+  }
+  countrySel.addEventListener('change', syncRegion);
+  syncRegion();
 
   const form = document.getElementById('farmer-form');
   form.addEventListener('submit', async (e) => {
@@ -52,6 +64,7 @@
     try {
       await postJSON('/api/farmers', data);
       form.reset();
+      syncRegion();
       productsEl.innerHTML = '';
       addProduct();
       showMsg(msg, TEXT.ok, true);

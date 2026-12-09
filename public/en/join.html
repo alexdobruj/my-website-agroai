@@ -7,7 +7,7 @@
   <meta name="description" content="Register your farm in the Agro Connect Hub grower network: access to EU buyers, marketplaces and our closed B2B platform.">
   <link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/join">
   <link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/join">
-  <link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/join">
+  <link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/join">
   <link rel="canonical" href="https://agroconnecthub.com/en/join">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agro Connect Hub">
@@ -27,11 +27,10 @@
     <div class="section-head">
       <span class="eyebrow">Grower network</span>
       <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Register your farm</h1>
-      <p class="lead">Once verified, your offers appear on our closed platform for wholesale buyers. Buyers don't see your contact details — all requests come through us.</p>
+      <p class="lead">Free. Your offers appear right away in the catalogue for registered buyers worldwide. Nobody sees your contacts until you accept a request. We may later verify your data and add a verification badge.</p>
     </div>
 
     <form id="farmer-form" class="form">
-      <input type="hidden" name="country" value="Ukraine">
       <fieldset>
         <legend>Farm</legend>
         <div class="form">
@@ -44,11 +43,13 @@
             <div><label for="f-phone">Phone / Viber / WhatsApp</label><input id="f-phone" name="phone" maxlength="40"></div>
           </div>
           <div class="form-row">
-            <div>
-              <label for="f-region">Region (oblast)</label>
-              <select id="f-region" name="region" data-regions><option value="">— select —</option></select>
-            </div>
+            <div><label for="f-country">Country *</label><select id="f-country" name="country" required data-countries data-default="UA"></select></div>
+            <div id="region-ua"><label for="f-region">Region (oblast)</label><select id="f-region" name="region" data-regions><option value="">— select —</option></select></div>
+            <div id="region-other" hidden><label for="f-region-other">Region / province / state</label><input id="f-region-other" name="region" maxlength="100" placeholder="e.g. Mazowieckie, Iowa" disabled></div>
+          </div>
+          <div class="form-row">
             <div><label for="f-ha">Area, ha</label><input id="f-ha" name="hectares" type="number" min="0"></div>
+            <div></div>
           </div>
           <div class="form-row">
             <div>

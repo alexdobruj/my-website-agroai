@@ -313,3 +313,8 @@ details.costs summary { cursor: pointer; font-weight: 600; }
 details.faq { border-bottom: 1px solid var(--line); padding: 14px 0; }
 details.faq summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
 details.faq p { margin: 10px 0 0; color: var(--muted); }
+
+/* уровни проверки в каталоге */
+.level { display: inline-block; font-size: .78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #eef0ec; color: var(--muted); white-space: nowrap; }
+.level-1, .level-2 { background: var(--green-100); color: var(--green-700); }
+.level-3 { background: var(--green-700); color: #fff; }

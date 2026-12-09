@@ -7,7 +7,7 @@
   <meta name="description" content="Зареєструйте господарство в базі аграріїв Agro Connect Hub: доступ до покупців з ЄС, маркетплейсів і закритого B2B-майданчика.">
   <link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/join">
   <link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/join">
-  <link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/join">
+  <link rel="alternate" hreflang="x-default" href="https://agroconnecthub.com/en/join">
   <link rel="canonical" href="https://agroconnecthub.com/join">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agro Connect Hub">
@@ -26,12 +26,11 @@
   <div class="container" style="max-width:920px">
     <div class="section-head">
       <span class="eyebrow">База аграріїв</span>
-      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Реєстрація господарства</h1>
-      <p class="lead">Після перевірки ваші пропозиції з'являться на закритому майданчику для оптових покупців. Ваших контактів покупці не бачать — усі запити йдуть через нас.</p>
+      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Додати господарство та продукцію</h1>
+      <p class="lead">Безкоштовно. Ваші пропозиції одразу з'являться в каталозі для зареєстрованих покупців з усього світу. Ваших контактів ніхто не бачить, доки ви не погодитеся на запит. Пізніше ми можемо перевірити дані й додати позначку перевірки.</p>
     </div>
 
     <form id="farmer-form" class="form">
-      <input type="hidden" name="country" value="Україна">
       <fieldset>
         <legend>Господарство</legend>
         <div class="form">
@@ -44,11 +43,13 @@
             <div><label for="f-phone">Телефон / Viber / WhatsApp</label><input id="f-phone" name="phone" maxlength="40"></div>
           </div>
           <div class="form-row">
-            <div>
-              <label for="f-region">Область</label>
-              <select id="f-region" name="region" data-regions><option value="">— оберіть —</option></select>
-            </div>
+            <div><label for="f-country">Країна *</label><select id="f-country" name="country" required data-countries data-default="UA"></select></div>
+            <div id="region-ua"><label for="f-region">Область</label><select id="f-region" name="region" data-regions><option value="">— оберіть —</option></select></div>
+            <div id="region-other" hidden><label for="f-region-other">Регіон / провінція / штат</label><input id="f-region-other" name="region" maxlength="100" placeholder="напр. Mazowieckie, Iowa" disabled></div>
+          </div>
+          <div class="form-row">
             <div><label for="f-ha">Площа, га</label><input id="f-ha" name="hectares" type="number" min="0"></div>
+            <div></div>
           </div>
           <div class="form-row">
             <div>

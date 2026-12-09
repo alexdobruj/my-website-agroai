@@ -19,6 +19,8 @@ if (process.env.NOINDEX) {
 }
 app.set('trust proxy', 1); // за Traefik/nginx: реальный IP клиента для rate-limit
 app.use(express.json({ limit: '50kb' }));
+// ИТ-сайт переехал в /it/ (UA) и /it/en/ (EN) — старые адреса ведут туда.
+app.get(['/en/it', '/en/it.html', '/it.html'], (req, res) => res.redirect(301, req.path.startsWith('/en') ? '/it/en/' : '/it/'));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 // ---------- helpers ----------
@@ -38,6 +40,7 @@ function oneOf(v, allowed, fallback) {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const country = (v) => (typeof v === 'string' && /^[A-Z]{2}$/.test(v) ? v : '');
 
 // Источник трафика (first-touch UTM из браузера) — для оценки рекламы.
 const SOURCE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'referrer', 'landing'];
@@ -113,17 +116,25 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// Доступ к каталогу: личный код покупателя (саморегистрация) или общий инвайт-код из env.
+function findBuyer(code) {
+  if (!code) return null;
+  return store.all('buyers').find((b) => b.status === 'active' && safeEqual(code, b.accessCode)) || null;
+}
+
 function requireBuyer(req, res, next) {
   const code = req.get('x-invite-code') || '';
-  if (!INVITE_CODES.some((c) => safeEqual(code, c))) {
+  const buyer = findBuyer(code);
+  if (!buyer && !INVITE_CODES.some((c) => safeEqual(code, c))) {
     return res.status(401).json({ error: t(req, 'badInvite') });
   }
-  req.inviteCode = code;
+  req.inviteCode = buyer ? null : code;
+  req.buyer = buyer;
   next();
 }
 
 // Публичный код поставщика вместо названия: покупатель не видит контакты,
-// сделка идёт через холдинг (это и есть наша комиссия / ценность).
+// пока аграрий не согласится на конкретный запрос.
 function supplierCode(farmer) {
   return 'AG-' + farmer.id.replace(/-/g, '').slice(0, 6).toUpperCase();
 }
@@ -164,7 +175,7 @@ app.post('/api/farmers', rateLimit, (req, res) => {
     contactName: str(b.contactName, 100),
     email: str(b.email, 150),
     phone: str(b.phone, 40),
-    country: str(b.country, 60) || 'Україна',
+    country: country(b.country),
     region: str(b.region, 100),
     hectares: Number(b.hectares) > 0 ? Math.round(Number(b.hectares)) : null,
     certifications: Array.isArray(b.certifications) ? b.certifications.filter((c) => CERTS.includes(c)) : [],
@@ -177,7 +188,8 @@ app.post('/api/farmers', rateLimit, (req, res) => {
     consent: b.consent === true,
     lang: oneOf(b.lang, ['uk', 'en'], 'uk'),
     source: source(b.source),
-    status: 'pending',
+    status: 'active',
+    level: 0, // 0 — дані від аграрія; 1 — контакт; 2 — реєстр; 3 — документи
   };
   if (!farmer.company || !farmer.contactName) return bad(req, res, 'needFarm');
   if (!EMAIL_RE.test(farmer.email)) return bad(req, res, 'badEmail');
@@ -299,11 +311,38 @@ app.post('/api/waitlist', rateLimit, (req, res) => {
   res.status(201).json({ ok: true });
 });
 
-// ---------- closed marketplace (по инвайт-коду) ----------
+// ---------- регистрация покупателя: доступ к каталогу сразу ----------
+
+app.post('/api/buyers', rateLimit, (req, res) => {
+  const b = req.body || {};
+  const buyer = {
+    company: str(b.company, 150),
+    name: str(b.name, 100),
+    email: str(b.email, 150),
+    phone: str(b.phone, 40),
+    country: country(b.country),
+    buyerType: oneOf(b.buyerType, ['importer', 'processor', 'trader', 'retail', 'other'], 'other'),
+    interests: str(b.interests, 500),
+    lang: oneOf(b.lang, ['uk', 'en'], 'uk'),
+    source: source(b.source),
+    consent: b.consent === true,
+    consentAt: new Date().toISOString(),
+    accessCode: 'B-' + crypto.randomBytes(5).toString('hex').toUpperCase(),
+    status: 'active',
+  };
+  if (!buyer.company || !buyer.name) return bad(req, res, 'needBuyer');
+  if (!EMAIL_RE.test(buyer.email)) return bad(req, res, 'badEmail');
+  if (!buyer.country) return bad(req, res, 'needCountry');
+  if (!buyer.consent) return bad(req, res, 'needConsent');
+  store.insert('buyers', buyer);
+  res.status(201).json({ ok: true, accessCode: buyer.accessCode });
+});
+
+// ---------- closed marketplace (по коду доступа) ----------
 
 app.get('/api/market/offers', requireBuyer, (req, res) => {
   const verified = new Map(
-    store.all('farmers').filter((f) => f.status === 'verified').map((f) => [f.id, f]),
+    store.all('farmers').filter((f) => f.status === 'active').map((f) => [f.id, f]),
   );
   const offers = store.all('offers')
     .filter((o) => verified.has(o.farmerId))
@@ -322,6 +361,7 @@ app.get('/api/market/offers', requireBuyer, (req, res) => {
         region: f.region,
         certifications: f.certifications,
         exportExperience: f.exportExperience,
+        level: f.level || 0,
       };
     });
   res.json({ offers });
@@ -341,6 +381,7 @@ app.post('/api/market/requests', rateLimit, requireBuyer, (req, res) => {
     destination: str(b.destination, 100),
     message: str(b.message, 2000),
     inviteCode: req.inviteCode,
+    buyerId: req.buyer ? req.buyer.id : null,
     status: 'new',
   };
   if (!request.buyerName || !request.buyerCompany) return bad(req, res, 'needBuyer');
@@ -359,12 +400,14 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
     requests: store.all('requests'),
     calcs: store.all('calcs'),
     waitlist: store.all('waitlist'),
+    buyers: store.all('buyers'),
   });
 });
 
 app.patch('/api/admin/:collection/:id', requireAdmin, (req, res) => {
   const statuses = {
-    farmers: ['pending', 'verified', 'rejected'],
+    farmers: ['active', 'hidden'],
+    buyers: ['active', 'blocked'],
     leads: ['new', 'in_progress', 'won', 'lost'],
     requests: ['new', 'in_progress', 'deal', 'lost'],
     calcs: ['new', 'contacted', 'client', 'lost'],
@@ -372,9 +415,20 @@ app.patch('/api/admin/:collection/:id', requireAdmin, (req, res) => {
   };
   const allowed = statuses[req.params.collection];
   if (!allowed) return res.status(404).json({ error: 'Not found' });
-  const status = (req.body || {}).status;
-  if (!allowed.includes(status)) return bad(req, res, 'badStatus');
-  const row = store.update(req.params.collection, req.params.id, { status });
+  const body = req.body || {};
+  const patch = {};
+  if (body.status !== undefined) {
+    if (!allowed.includes(body.status)) return bad(req, res, 'badStatus');
+    patch.status = body.status;
+  }
+  // уровень проверки аграрія (0–3)
+  if (req.params.collection === 'farmers' && body.level !== undefined) {
+    const lvl = Number(body.level);
+    if (![0, 1, 2, 3].includes(lvl)) return bad(req, res, 'badStatus');
+    patch.level = lvl;
+  }
+  if (!Object.keys(patch).length) return bad(req, res, 'badStatus');
+  const row = store.update(req.params.collection, req.params.id, patch);
   if (!row) return res.status(404).json({ error: 'Not found' });
   res.json(row);
 });

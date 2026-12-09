@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Closed marketplace — Agro Connect Hub</title>
-  <meta name="robots" content="noindex">
+  <title>Buyer catalogue — Agro Connect Hub</title>
   <link rel="alternate" hreflang="uk" href="https://agroconnecthub.com/market">
   <link rel="alternate" hreflang="en" href="https://agroconnecthub.com/en/market">
   <link rel="canonical" href="https://agroconnecthub.com/en/market">
@@ -18,28 +17,52 @@
 <main class="section">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Invitation only</span>
-      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Closed marketplace of Ukrainian growers</h1>
-      <p class="lead">Verified suppliers with documents. A supplier's contacts are shared only after they accept your request. The service is free.</p>
+      <span class="eyebrow">For buyers · free</span>
+      <h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Agricultural products catalogue</h1>
+      <p class="lead">Offers from farms in different countries. Browsing requires free registration. A supplier's contacts are shared only when they accept your request.</p>
     </div>
 
-    <form id="login" class="card form" style="max-width:460px">
-      <div><label for="invite">Buyer invite code</label><input id="invite" required autocomplete="off"></div>
-      <button class="btn btn-primary" type="submit">Sign in</button>
-      <div class="form-msg" role="status"></div>
-      <p class="muted" style="margin:0">No code yet? <a href="/en/#contact">Request access</a> — we verify every buyer.</p>
-    </form>
+    <div id="access" class="grid grid-2" style="align-items:start">
+      <form id="register" class="card form">
+        <h3>Buyer registration</h3>
+        <p class="muted" style="margin:0">Takes a minute. You get your access code right away.</p>
+        <div class="form-row">
+          <div><label for="g-company">Company *</label><input id="g-company" name="company" required maxlength="150"></div>
+          <div><label for="g-name">Name *</label><input id="g-name" name="name" required maxlength="100"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="g-email">Email *</label><input id="g-email" name="email" type="email" required maxlength="150"></div>
+          <div><label for="g-phone">Phone / WhatsApp</label><input id="g-phone" name="phone" maxlength="40"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="g-country">Country *</label><select id="g-country" name="country" required data-countries></select></div>
+          <div><label for="g-type">Company type</label><select id="g-type" name="buyerType"><option value="importer">Importer</option><option value="processor">Processor</option><option value="trader">Trader</option><option value="retail">Retail / distribution</option><option value="other">Other</option></select></div>
+        </div>
+        <div><label for="g-int">What you're sourcing</label><textarea id="g-int" name="interests" maxlength="500" placeholder="Products, volumes, destination"></textarea></div>
+        <div class="checks"><label><input type="checkbox" name="consent" required> I agree to the <a href="/en/privacy" target="_blank">processing of personal data</a> and the <a href="/en/terms" target="_blank">terms of use</a> *</label></div>
+        <button class="btn btn-primary" type="submit">Register and open the catalogue</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+
+      <form id="login" class="card form">
+        <h3>Already have a code?</h3>
+        <div><label for="invite">Access code</label><input id="invite" required autocomplete="off" placeholder="B-XXXXXXXXXX"></div>
+        <button class="btn btn-ghost" type="submit">Sign in</button>
+        <div class="form-msg" role="status"></div>
+      </form>
+    </div>
 
     <div id="catalog" hidden>
+      <div class="form-msg ok" id="code-note" hidden></div>
       <div class="toolbar">
         <input id="q" placeholder="Search products">
         <select id="cat"></select>
-        <select id="region"></select>
+        <select id="country"></select>
         <button class="btn btn-ghost btn-sm" id="logout" type="button">Sign out</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Product</th><th>Category</th><th>Volume / year</th><th>Season</th><th>Supplier</th><th>Region</th><th>Certificates</th><th></th></tr></thead>
+          <thead><tr><th>Product</th><th>Category</th><th>Volume / year</th><th>Season</th><th>Supplier</th><th>Country, region</th><th>Certificates</th><th>Verification</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>

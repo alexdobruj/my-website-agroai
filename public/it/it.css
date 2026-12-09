@@ -1,0 +1,18 @@
+/* ИТ-сайт: та же сетка, другая палитра (графит + синий), чтобы визуально это был отдельный сайт. */
+.it-site {
+  --green-900: #111c2e;
+  --green-700: #1f3a68;
+  --green-500: #2f6fd6;
+  --green-100: #e6eefb;
+  --wheat: #5fb3ff;
+  --wheat-100: #e9f4ff;
+  --bg: #f6f8fb;
+  --line: #dde3ec;
+}
+.it-site .hero {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(95, 179, 255, .30), transparent 60%),
+    linear-gradient(160deg, #0d1626, #1f3a68);
+}
+.it-site .logo-mark { background: var(--green-700); color: #fff; }
+.it-site .footer { padding: 28px 0; }
